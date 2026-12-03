@@ -17,3 +17,4 @@ app.get('/api/health', (_req, res) => {
 app.listen(PORT, () => {
   console.log(`LifeOS server running on http://localhost:${PORT}`);
 });
+
