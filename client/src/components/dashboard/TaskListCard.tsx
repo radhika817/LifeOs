@@ -1,6 +1,5 @@
-import { Check } from 'lucide-react';
-import { Badge, Card } from '../ui';
-import type { BadgeVariant } from '../ui';
+import { Check, Plus } from 'lucide-react';
+import { Card } from '../ui';
 import type { TaskCategory, TaskItem } from '../../data/mock';
 
 interface TaskListCardProps {
@@ -10,10 +9,10 @@ interface TaskListCardProps {
   variant?: 'today' | 'tomorrow';
 }
 
-const categoryBadgeVariant: Record<TaskCategory, BadgeVariant> = {
-  Work: 'blue',
-  Health: 'mint',
-  Study: 'purple',
+const darkCategoryClasses: Record<TaskCategory, string> = {
+  Work: 'bg-accent-blue/15 text-accent-blue border-accent-blue/25',
+  Health: 'bg-accent-mint/15 text-accent-mint border-accent-mint/25',
+  Study: 'bg-accent-purple/15 text-accent-purple border-accent-purple/25',
 };
 
 export function TaskListCard({
@@ -30,35 +29,43 @@ export function TaskListCard({
       padding="lg"
       className={
         isToday
-          ? 'border-accent-coral/35 bg-gradient-to-br from-accent-coral/[0.12] via-surface to-surface shadow-[0_0_28px_-10px_rgba(232,144,127,0.3)]'
-          : 'border-white/[0.08] bg-surface/80'
+          ? 'border-transparent bg-[#E89B8B] text-[#1A1412]'
+          : 'border-white/[0.08] bg-surface'
       }
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          {isToday && (
-            <span className="h-2.5 w-2.5 rounded-full bg-accent-coral shadow-[0_0_10px_rgba(232,144,127,0.8)]" />
-          )}
-          <h2 className="font-display text-lg font-semibold text-white">
-            {title}
-          </h2>
-        </div>
-
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            isToday
-              ? 'bg-accent-coral/20 text-accent-coral border border-accent-coral/30'
-              : 'bg-white/[0.06] text-slate-300 border border-white/[0.08]'
+        <h2
+          className={`font-display text-lg font-bold ${
+            isToday ? 'text-[#1A1412]' : 'text-white'
           }`}
         >
-          {completedCount}/{tasks.length}
-        </span>
+          {title}
+        </h2>
+
+        <div
+          className={`flex items-center gap-1.5 text-xs font-semibold ${
+            isToday ? 'text-[#2B1F1C]' : 'text-slate-300'
+          }`}
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span>
+            {completedCount}/{tasks.length}
+          </span>
+        </div>
       </div>
 
-      <ul className="mt-4 divide-y divide-white/[0.06]">
+      <ul className="mt-4 space-y-2">
         {tasks.map((task) => (
-          <li key={task.id} className="py-2.5 first:pt-0 last:pb-0">
-            <div className="flex items-center justify-between gap-3">
+          <li key={task.id}>
+            <div
+              className={`flex items-center justify-between gap-3 rounded-full px-3.5 py-2 transition-colors ${
+                isToday
+                  ? task.completed
+                    ? 'bg-transparent'
+                    : 'bg-white/20 hover:bg-white/30'
+                  : 'bg-white/[0.04] hover:bg-white/[0.07]'
+              }`}
+            >
               <button
                 type="button"
                 role="checkbox"
@@ -68,20 +75,26 @@ export function TaskListCard({
                 className="group flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all ${
-                    task.completed
-                      ? isToday
-                        ? 'border-accent-coral bg-accent-coral text-canvas'
-                        : 'border-accent-teal bg-accent-teal text-canvas'
-                      : 'border-white/25 bg-white/[0.02] group-hover:border-white/50'
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-all ${
+                    isToday
+                      ? task.completed
+                        ? 'border-[#1A1412] bg-[#1A1412] text-[#E89B8B]'
+                        : 'border-[#1A1412]/55 bg-transparent group-hover:border-[#1A1412]'
+                      : task.completed
+                      ? 'border-accent-teal bg-accent-teal text-canvas'
+                      : 'border-white/30 bg-transparent group-hover:border-white/60'
                   }`}
                 >
-                  {task.completed && <Check className="h-3 w-3 stroke-[3]" />}
+                  {task.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
                 </span>
 
                 <span
-                  className={`truncate text-sm transition-colors ${
-                    task.completed
+                  className={`truncate text-xs font-medium transition-colors sm:text-sm ${
+                    isToday
+                      ? task.completed
+                        ? 'text-[#1A1412]/60 line-through'
+                        : 'text-[#1A1412]'
+                      : task.completed
                       ? 'text-slate-500 line-through'
                       : 'text-slate-200 group-hover:text-white'
                   }`}
@@ -90,9 +103,15 @@ export function TaskListCard({
                 </span>
               </button>
 
-              <Badge variant={categoryBadgeVariant[task.category]} className="shrink-0">
+              <span
+                className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  isToday
+                    ? 'border-[#1A1412]/15 bg-white/30 text-[#1A1412]'
+                    : darkCategoryClasses[task.category]
+                }`}
+              >
                 {task.category}
-              </Badge>
+              </span>
             </div>
           </li>
         ))}
@@ -100,4 +119,3 @@ export function TaskListCard({
     </Card>
   );
 }
-
