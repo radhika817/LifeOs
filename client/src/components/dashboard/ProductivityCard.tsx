@@ -9,7 +9,7 @@ interface ProductivityCardProps {
 }
 
 export function ProductivityCard({ score, period, stats }: ProductivityCardProps) {
-  const radius = 42;
+  const radius = 40;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (score / 100) * circumference;
 
@@ -30,51 +30,41 @@ export function ProductivityCard({ score, period, stats }: ProductivityCardProps
         </button>
       </div>
 
-      <div className="mt-5 flex items-center gap-5">
+      <div className="mt-5 flex items-center gap-6">
         <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
           <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
-            <defs>
-              <linearGradient id="productivityRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#3B82F6" />
-                <stop offset="50%" stopColor="#8B5CF6" />
-                <stop offset="100%" stopColor="#2DD4BF" />
-              </linearGradient>
-            </defs>
             <circle
               cx="50"
               cy="50"
               r={radius}
               fill="none"
               stroke="rgba(255, 255, 255, 0.08)"
-              strokeWidth="8"
+              strokeWidth="9"
             />
             <circle
               cx="50"
               cy="50"
               r={radius}
               fill="none"
-              stroke="url(#productivityRing)"
-              strokeWidth="8"
+              stroke="#4F8DF6"
+              strokeWidth="9"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
             />
           </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center">
             <span className="font-display text-2xl font-bold text-white">
               {score}%
-            </span>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400">
-              Score
             </span>
           </div>
         </div>
 
         <dl className="min-w-0 flex-1 space-y-2.5">
           {stats.map((stat) => (
-            <div key={stat.label} className="flex items-baseline justify-between gap-2">
-              <dt className="truncate text-xs text-slate-400">{stat.label}</dt>
-              <dd className="shrink-0 font-display text-sm font-semibold text-white">
+            <div key={stat.label}>
+              <dt className="text-[11px] text-slate-400">{stat.label}</dt>
+              <dd className="font-display text-sm font-bold text-white">
                 {stat.value}
               </dd>
             </div>
@@ -84,4 +74,3 @@ export function ProductivityCard({ score, period, stats }: ProductivityCardProps
     </Card>
   );
 }
-

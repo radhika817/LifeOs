@@ -2,8 +2,9 @@ import { Flame } from 'lucide-react';
 import {
   Bar,
   BarChart,
+  Cell,
+  LabelList,
   ResponsiveContainer,
-  Tooltip,
   XAxis,
 } from 'recharts';
 import { Badge, Card } from '../ui';
@@ -20,11 +21,11 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
     <Card padding="lg" interactive>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Habit Consistency
-          </p>
-          <p className="mt-1 font-display text-3xl font-bold text-accent-mint">
+          <p className="font-display text-4xl font-bold tracking-tight text-accent-mint">
             {successRate}%
+          </p>
+          <p className="mt-1 text-xs font-medium text-slate-400">
+            Habit success rate
           </p>
         </div>
 
@@ -34,42 +35,52 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
         </Badge>
       </div>
 
-      <div className="mt-4 h-28 w-full">
+      <div className="mt-5 h-32 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={weekly} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+          <BarChart data={weekly} margin={{ top: 18, right: 2, left: 2, bottom: 0 }}>
             <defs>
-              <linearGradient id="habitBarGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6EE7B7" stopOpacity={0.95} />
-                <stop offset="100%" stopColor="#2DD4BF" stopOpacity={0.45} />
-              </linearGradient>
+              <pattern
+                id="habitHatch"
+                width="6"
+                height="6"
+                patternTransform="rotate(45 0 0)"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="6" height="6" fill="rgba(255,255,255,0.22)" />
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="6"
+                  stroke="rgba(255,255,255,0.22)"
+                  strokeWidth="2"
+                />
+              </pattern>
             </defs>
             <XAxis
               dataKey="day"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#94A3B8', fontSize: 11 }}
+              tick={{ fill: '#94A3B8', fontSize: 10 }}
+              interval={0}
             />
-            <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-              contentStyle={{
-                backgroundColor: '#0D1526',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '0.75rem',
-                fontSize: '12px',
-                color: '#F1F5F9',
-              }}
-              formatter={(value) => [`${value}%`, 'Completion']}
-            />
-            <Bar
-              dataKey="rate"
-              fill="url(#habitBarGradient)"
-              radius={[6, 6, 4, 4]}
-              barSize={18}
-            />
+            <Bar dataKey="rate" radius={[8, 8, 4, 4]} barSize={22}>
+              <LabelList
+                dataKey="rate"
+                position="top"
+                formatter={(val) => `${val}%`}
+                style={{ fill: '#CBD5E1', fontSize: 10, fontWeight: 500 }}
+              />
+              {weekly.map((entry, idx) => (
+                <Cell
+                  key={`cell-${idx}`}
+                  fill={entry.active ? '#FFFFFF' : 'url(#habitHatch)'}
+                />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
     </Card>
   );
 }
-

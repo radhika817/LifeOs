@@ -48,3 +48,4 @@ export function IntegrationsCard({ integrations }: IntegrationsCardProps) {
     </Card>
   );
 }
+

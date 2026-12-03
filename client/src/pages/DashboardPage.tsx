@@ -1,21 +1,24 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  BriefingCard,
-  ChatPromptCard,
+  AiHeroCard,
+  CalendarCard,
   GoalsCard,
   HabitCard,
+  IntegrationsCard,
   ProductivityCard,
   TaskListCard,
 } from '../components/dashboard';
 import {
-  BRIEFING_INSIGHTS,
+  CALENDAR_DAYS,
+  CALENDAR_TIMELINE,
+  GOAL_STAT_TILES,
   GOALS_DATA,
   HABIT_DATA,
   INITIAL_TODAY_TASKS,
   INITIAL_TOMORROW_TASKS,
+  INTEGRATIONS_DATA,
   PRODUCTIVITY_DATA,
-  PROMPT_SUGGESTIONS,
   type TaskItem,
 } from '../data/mock';
 
@@ -55,60 +58,31 @@ export function DashboardPage() {
     );
   };
 
-  const formattedDate = new Intl.DateTimeFormat('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
-
   return (
     <motion.div
-      className="mx-auto max-w-7xl space-y-6"
+      className="mx-auto max-w-7xl"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      {/* Greeting Header */}
-      <motion.div
-        variants={itemVariants}
-        className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end"
-      >
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Good morning, Jessica 👋
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Here&apos;s your day at a glance
-          </p>
-        </div>
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-          {formattedDate}
-        </p>
-      </motion.div>
-
       {/* 3-Column Desktop Grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* Left + Center (AI Hero + Tasks) */}
+        {/* Left + Center (AI Hero, Tasks, Goals) */}
         <div className="space-y-6 xl:col-span-2">
           <motion.div variants={itemVariants}>
-            <BriefingCard insights={BRIEFING_INSIGHTS} />
+            <AiHeroCard />
           </motion.div>
 
-          <motion.div variants={itemVariants}>
-            <ChatPromptCard suggestions={PROMPT_SUGGESTIONS} />
-          </motion.div>
-
-          <motion.div variants={itemVariants}>
+          <motion.div
+            variants={itemVariants}
+            className="grid grid-cols-1 gap-6 md:grid-cols-2"
+          >
             <TaskListCard
               title="Today"
               variant="today"
               tasks={todayTasks}
               onToggleTask={(id) => toggleTask(setTodayTasks, id)}
             />
-          </motion.div>
-
-          <motion.div variants={itemVariants}>
             <TaskListCard
               title="Tomorrow"
               variant="tomorrow"
@@ -116,12 +90,20 @@ export function DashboardPage() {
               onToggleTask={(id) => toggleTask(setTomorrowTasks, id)}
             />
           </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <GoalsCard stats={GOAL_STAT_TILES} goals={GOALS_DATA} />
+          </motion.div>
         </div>
 
-        {/* Right Column (Goals, Habit, Productivity) */}
+        {/* Right Column (Integrations, Calendar, Habit, Productivity) */}
         <div className="space-y-6">
           <motion.div variants={itemVariants}>
-            <GoalsCard goals={GOALS_DATA} />
+            <IntegrationsCard integrations={INTEGRATIONS_DATA} />
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <CalendarCard days={CALENDAR_DAYS} timeline={CALENDAR_TIMELINE} />
           </motion.div>
 
           <motion.div variants={itemVariants}>
@@ -144,4 +126,3 @@ export function DashboardPage() {
     </motion.div>
   );
 }
-

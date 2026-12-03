@@ -140,3 +140,4 @@ export function CalendarCard({ days, timeline }: CalendarCardProps) {
     </Card>
   );
 }
+
