@@ -84,3 +84,4 @@ export function ProductivityCard({ score, period, stats }: ProductivityCardProps
     </Card>
   );
 }
+

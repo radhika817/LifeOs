@@ -185,3 +185,4 @@ export const PRODUCTIVITY_DATA = {
     { label: 'Goals Achieved', value: '6' },
   ] satisfies ProductivityStat[],
 };
+

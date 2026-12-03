@@ -44,3 +44,4 @@ export function ChatPromptCard({ suggestions }: ChatPromptCardProps) {
     </Card>
   );
 }
+

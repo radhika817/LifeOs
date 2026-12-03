@@ -72,3 +72,4 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
     </Card>
   );
 }
+
