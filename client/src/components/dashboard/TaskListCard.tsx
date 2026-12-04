@@ -1,6 +1,6 @@
 import { Check, Plus } from 'lucide-react';
 import { Card } from '../ui';
-import type { TaskCategory, TaskItem } from '../../data/mock';
+import type { TaskItem } from '../../data/mock';
 
 interface TaskListCardProps {
   title: string;
