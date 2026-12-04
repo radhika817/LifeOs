@@ -31,3 +31,4 @@ export const postHabitLog = asyncHandler(async (req, res) => {
   const log = await logHabitDay(req.user.id, req.params.id, req.body);
   res.status(201).json({ log });
 });
+

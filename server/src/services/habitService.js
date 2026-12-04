@@ -166,3 +166,4 @@ export async function logHabitDay(userId, habitId, data) {
 
   return log;
 }
+

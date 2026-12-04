@@ -5,3 +5,4 @@ export const getDashboard = asyncHandler(async (req, res) => {
   const summary = await getDashboardSummary(req.user.id);
   res.json(summary);
 });
+

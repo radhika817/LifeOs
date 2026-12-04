@@ -31,3 +31,4 @@ export const removeTask = asyncHandler(async (req, res) => {
   await deleteTask(req.user.id, req.params.id);
   res.status(204).send();
 });
+

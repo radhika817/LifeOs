@@ -28,3 +28,4 @@ export const updateMilestoneSchema = createMilestoneSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
   'At least one field must be provided'
 );
+

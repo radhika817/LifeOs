@@ -52,3 +52,4 @@ export async function loginUser({ email, password }) {
   const token = signToken(user.id);
   return { token, user };
 }
+

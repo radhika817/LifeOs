@@ -26,3 +26,4 @@ export const listTasksQuerySchema = z.object({
   status: statusEnum.optional(),
   category: categoryEnum.optional(),
 });
+

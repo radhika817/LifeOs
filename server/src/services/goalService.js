@@ -210,3 +210,4 @@ export async function deleteMilestone(userId, goalId, milestoneId) {
 
   await recomputeGoalProgress(userId, goalId);
 }
+

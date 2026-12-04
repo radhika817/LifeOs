@@ -48,3 +48,4 @@ export const removeMilestone = asyncHandler(async (req, res) => {
   await deleteMilestone(req.user.id, req.params.id, req.params.milestoneId);
   res.status(204).send();
 });
+

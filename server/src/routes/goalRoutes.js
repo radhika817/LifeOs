@@ -31,3 +31,4 @@ router.patch('/:id/milestones/:milestoneId', validate(updateMilestoneSchema), pa
 router.delete('/:id/milestones/:milestoneId', removeMilestone);
 
 export default router;
+

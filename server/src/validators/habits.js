@@ -17,3 +17,4 @@ export const logHabitSchema = z.object({
   log_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'log_date must be YYYY-MM-DD').optional(),
   completed: z.boolean().optional().default(true),
 });
+

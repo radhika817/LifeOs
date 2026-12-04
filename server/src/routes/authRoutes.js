@@ -12,3 +12,4 @@ router.post('/login', authLimiter, validate(loginSchema), login);
 router.get('/me', requireAuth, me);
 
 export default router;
+

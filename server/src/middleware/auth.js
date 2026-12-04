@@ -35,3 +35,4 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   req.user = rows[0];
   next();
 });
+
