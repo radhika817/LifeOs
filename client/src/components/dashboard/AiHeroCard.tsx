@@ -1,6 +1,28 @@
 import { Image, Mic, MoreHorizontal, Search, Send, Sparkles } from 'lucide-react';
 import { Card, IconButton } from '../ui';
-import { HERO_ACTION_CHIPS, HERO_SUGGESTIONS } from '../../data/mock';
+import { useAuth } from '../../context/AuthContext';
+
+const HERO_SUGGESTIONS: {
+  id: string;
+  text: string;
+  position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+}[] = [
+  { id: 'hs1', text: 'Create a content plan for this month', position: 'top-left' },
+  { id: 'hs2', text: "What's the weather like tomorrow?", position: 'top-right' },
+  { id: 'hs3', text: 'Summarize this PDF document', position: 'bottom-left' },
+  { id: 'hs4', text: 'Help me write an email to my team', position: 'bottom-right' },
+];
+
+const HERO_ACTION_CHIPS: {
+  id: string;
+  label: string;
+  icon: 'search' | 'image' | 'sparkles' | 'more';
+}[] = [
+  { id: 'c1', label: 'Smart Search', icon: 'search' },
+  { id: 'c2', label: 'Generate Image', icon: 'image' },
+  { id: 'c3', label: 'Brainstorm', icon: 'sparkles' },
+  { id: 'c4', label: 'More', icon: 'more' },
+];
 
 const chipIconMap = {
   search: Search,
@@ -109,6 +131,9 @@ const bubblePositionClasses: Record<
 };
 
 export function AiHeroCard() {
+  const { user } = useAuth();
+  const firstName = user?.name?.split(' ')[0] ?? 'there';
+
   return (
     <Card
       padding="lg"
@@ -123,7 +148,7 @@ export function AiHeroCard() {
       {/* Greeting */}
       <div className="relative z-10">
         <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Hello, <span className="text-accent-blue">Jessica!</span> 👋
+          Hello, <span className="text-accent-blue">{firstName}!</span> 👋
         </h1>
         <p className="mt-1 font-display text-lg font-medium text-slate-200 sm:text-xl">
           How can I help you today?

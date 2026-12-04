@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import {
   AiHeroCard,
   CalendarCard,
@@ -9,26 +10,56 @@ import {
   ProductivityCard,
   TaskListCard,
 } from '../components/dashboard';
+import { Button, Card } from '../components/ui';
 import {
   CALENDAR_DAYS,
   CALENDAR_TIMELINE,
-  GOAL_STAT_TILES,
-  GOALS_DATA,
-  HABIT_DATA,
-  INITIAL_TODAY_TASKS,
-  INITIAL_TOMORROW_TASKS,
   INTEGRATIONS_DATA,
-  PRODUCTIVITY_DATA,
+  type GoalItem,
+  type GoalStatTile,
+  type HabitDay,
+  type ProductivityStat,
+  type TaskCategory,
   type TaskItem,
 } from '../data/mock';
+import { apiFetch } from '../lib/api';
+
+interface ApiTask {
+  id: string;
+  title: string;
+  category: string;
+  status: 'todo' | 'in_progress' | 'done';
+}
+
+interface ApiGoal {
+  id: string;
+  title: string;
+  due_date: string | null;
+  progress: number;
+}
+
+interface DashboardResponse {
+  todayTasks: ApiTask[];
+  tomorrowTasks: ApiTask[];
+  goals: ApiGoal[];
+  goalStats: GoalStatTile[];
+  habitSummary: {
+    successRate: number;
+    streakDays: number;
+    weekly: HabitDay[];
+  };
+  productivity: {
+    score: number;
+    period: string;
+    stats: ProductivityStat[];
+  };
+}
 
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-    },
+    transition: { staggerChildren: 0.06 },
   },
 };
 
@@ -41,22 +72,130 @@ const itemVariants = {
   },
 };
 
-export function DashboardPage() {
-  const [todayTasks, setTodayTasks] = useState<TaskItem[]>(INITIAL_TODAY_TASKS);
-  const [tomorrowTasks, setTomorrowTasks] = useState<TaskItem[]>(
-    INITIAL_TOMORROW_TASKS
-  );
+function formatCategory(cat: string): TaskCategory {
+  const normalized = cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
+  if (normalized === 'Work' || normalized === 'Health' || normalized === 'Study') {
+    return normalized;
+  }
+  return 'Work';
+}
 
-  const toggleTask = (
-    setter: React.Dispatch<React.SetStateAction<TaskItem[]>>,
-    id: string
-  ) => {
-    setter((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
-    );
+function mapApiTask(task: ApiTask): TaskItem {
+  return {
+    id: task.id,
+    title: task.title,
+    completed: task.status === 'done',
+    category: formatCategory(task.category),
   };
+}
+
+function mapApiGoal(goal: ApiGoal): GoalItem {
+  return {
+    id: goal.id,
+    title: goal.title,
+    dueDate: goal.due_date ? `Due ${goal.due_date}` : 'No due date',
+    progress: goal.progress,
+  };
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="mx-auto max-w-7xl animate-pulse">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
+          <div className="h-[420px] rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="h-72 rounded-2xl border border-white/[0.08] bg-surface" />
+            <div className="h-72 rounded-2xl border border-white/[0.08] bg-surface" />
+          </div>
+          <div className="h-64 rounded-2xl border border-white/[0.08] bg-surface" />
+        </div>
+        <div className="space-y-6">
+          <div className="h-44 rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-80 rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-52 rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-48 rounded-2xl border border-white/[0.08] bg-surface" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function DashboardPage() {
+  const queryClient = useQueryClient();
+
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['dashboard'],
+    queryFn: () => apiFetch<DashboardResponse>('/api/dashboard'),
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: (taskId: string) =>
+      apiFetch<{ task: ApiTask }>(`/api/tasks/${taskId}/toggle`, {
+        method: 'PATCH',
+      }),
+    onMutate: async (taskId: string) => {
+      await queryClient.cancelQueries({ queryKey: ['dashboard'] });
+      const previous = queryClient.getQueryData<DashboardResponse>(['dashboard']);
+
+      if (previous) {
+        const flip = (list: ApiTask[]) =>
+          list.map((t) =>
+            t.id === taskId
+              ? { ...t, status: (t.status === 'done' ? 'todo' : 'done') as ApiTask['status'] }
+              : t
+          );
+        queryClient.setQueryData<DashboardResponse>(['dashboard'], {
+          ...previous,
+          todayTasks: flip(previous.todayTasks),
+          tomorrowTasks: flip(previous.tomorrowTasks),
+        });
+      }
+
+      return { previous };
+    },
+    onError: (_err, _taskId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['dashboard'], context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="mx-auto max-w-2xl py-12">
+        <Card padding="lg" className="border-accent-coral/35 text-center">
+          <AlertTriangle className="mx-auto h-8 w-8 text-accent-coral" />
+          <h2 className="mt-3 font-display text-lg font-semibold text-white">
+            Failed to load dashboard
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {error instanceof Error ? error.message : 'Something went wrong.'}
+          </p>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => refetch()}
+            className="mt-5"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Try again
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
+  const todayTasks = data.todayTasks.map(mapApiTask);
+  const tomorrowTasks = data.tomorrowTasks.map(mapApiTask);
+  const goals = data.goals.map(mapApiGoal);
 
   return (
     <motion.div
@@ -81,18 +220,18 @@ export function DashboardPage() {
               title="Today"
               variant="today"
               tasks={todayTasks}
-              onToggleTask={(id) => toggleTask(setTodayTasks, id)}
+              onToggleTask={(id) => toggleMutation.mutate(id)}
             />
             <TaskListCard
               title="Tomorrow"
               variant="tomorrow"
               tasks={tomorrowTasks}
-              onToggleTask={(id) => toggleTask(setTomorrowTasks, id)}
+              onToggleTask={(id) => toggleMutation.mutate(id)}
             />
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <GoalsCard stats={GOAL_STAT_TILES} goals={GOALS_DATA} />
+            <GoalsCard stats={data.goalStats} goals={goals} />
           </motion.div>
         </div>
 
@@ -108,17 +247,17 @@ export function DashboardPage() {
 
           <motion.div variants={itemVariants}>
             <HabitCard
-              successRate={HABIT_DATA.successRate}
-              streakDays={HABIT_DATA.streakDays}
-              weekly={HABIT_DATA.weekly}
+              successRate={data.habitSummary.successRate}
+              streakDays={data.habitSummary.streakDays}
+              weekly={data.habitSummary.weekly}
             />
           </motion.div>
 
           <motion.div variants={itemVariants}>
             <ProductivityCard
-              score={PRODUCTIVITY_DATA.score}
-              period={PRODUCTIVITY_DATA.period}
-              stats={PRODUCTIVITY_DATA.stats}
+              score={data.productivity.score}
+              period={data.productivity.period}
+              stats={data.productivity.stats}
             />
           </motion.div>
         </div>

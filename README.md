@@ -96,5 +96,37 @@ lifeos/
 
 ## API Endpoints
 
-- `GET /api/health` — Returns `{ "status": "ok" }`
-- `GET /api/health/db` — Runs `SELECT 1` and returns `{ "status": "ok", "db": "connected" }`
+### Health
+- `GET /api/health` — Server health check (`{ "status": "ok" }`)
+- `GET /api/health/db` — Database connectivity check (`SELECT 1`)
+
+### Auth (`/api/auth`, rate-limited)
+- `POST /api/auth/register` — Register user (`name`, `email`, `password`) -> `{ token, user }`
+- `POST /api/auth/login` — Sign in (`email`, `password`) -> `{ token, user }`
+- `GET /api/auth/me` — Get current authenticated user (Bearer JWT)
+
+### Tasks (`/api/tasks`, protected)
+- `GET /api/tasks` — List user tasks (query filters: `date`, `status`, `category`)
+- `POST /api/tasks` — Create a task
+- `PATCH /api/tasks/:id` — Update a task
+- `PATCH /api/tasks/:id/toggle` — Toggle task status (`todo` <-> `done`) and `completed_at`
+- `DELETE /api/tasks/:id` — Delete a task
+
+### Goals & Milestones (`/api/goals`, protected)
+- `GET /api/goals` — List goals with milestones and computed progress
+- `POST /api/goals` — Create a goal
+- `PATCH /api/goals/:id` — Update a goal
+- `DELETE /api/goals/:id` — Delete a goal
+- `POST /api/goals/:id/milestones` — Add a milestone (recomputes goal progress)
+- `PATCH /api/goals/:id/milestones/:milestoneId` — Update a milestone (recomputes goal progress)
+- `DELETE /api/goals/:id/milestones/:milestoneId` — Delete a milestone (recomputes goal progress)
+
+### Habits (`/api/habits`, protected)
+- `GET /api/habits` — List habits with last 7 days of logs, current streak, and success rate
+- `POST /api/habits` — Create a habit
+- `PATCH /api/habits/:id` — Update a habit
+- `DELETE /api/habits/:id` — Delete a habit
+- `POST /api/habits/:id/log` — Upsert a habit log for a date
+
+### Dashboard (`/api/dashboard`, protected)
+- `GET /api/dashboard` — Aggregated summary (today/tomorrow tasks, top 3 goals, goal stats, 7-day habit summary, weekly productivity stats)

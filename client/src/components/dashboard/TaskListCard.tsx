@@ -9,10 +9,12 @@ interface TaskListCardProps {
   variant?: 'today' | 'tomorrow';
 }
 
-const darkCategoryClasses: Record<TaskCategory, string> = {
+const darkCategoryClasses: Record<string, string> = {
   Work: 'bg-accent-blue/15 text-accent-blue border-accent-blue/25',
   Health: 'bg-accent-mint/15 text-accent-mint border-accent-mint/25',
   Study: 'bg-accent-purple/15 text-accent-purple border-accent-purple/25',
+  Family: 'bg-accent-coral/15 text-accent-coral border-accent-coral/25',
+  Other: 'bg-white/10 text-slate-300 border-white/15',
 };
 
 export function TaskListCard({
@@ -107,7 +109,7 @@ export function TaskListCard({
                 className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                   isToday
                     ? 'border-[#1A1412]/15 bg-white/30 text-[#1A1412]'
-                    : darkCategoryClasses[task.category]
+                    : darkCategoryClasses[task.category] ?? darkCategoryClasses.Other
                 }`}
               >
                 {task.category}
