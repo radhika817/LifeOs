@@ -58,8 +58,43 @@ lifeos/
 | `npm run dev:client` | Run Vite dev server only |
 | `npm run dev:server` | Run Express server with nodemon |
 | `npm run build` | Type-check and build `/client` for production |
+| `npm run migrate` | Run pending SQL migrations in `/server` |
+| `npm run seed` | Seed demo user & sample data into PostgreSQL |
 | `npm run install:all` | Install dependencies for root, client, and server |
+
+## Database setup
+
+1. **Start PostgreSQL with pgvector**:
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. **Copy server environment variables** (if not already present):
+
+   ```bash
+   cp server/.env.example server/.env
+   ```
+
+3. **Run database migrations**:
+
+   ```bash
+   npm run migrate --prefix server
+   ```
+
+4. **Seed demo data** (`demo@lifeos.dev` / `demo1234`):
+
+   ```bash
+   npm run seed --prefix server
+   ```
+
+5. **Verify database connectivity**:
+
+   ```bash
+   curl http://localhost:5000/api/health/db
+   ```
 
 ## API Endpoints
 
 - `GET /api/health` — Returns `{ "status": "ok" }`
+- `GET /api/health/db` — Runs `SELECT 1` and returns `{ "status": "ok", "db": "connected" }`
