@@ -1,13 +1,37 @@
-import { NavLink } from 'react-router-dom';
-import { Sparkles, X } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { LogOut, Sparkles, X } from 'lucide-react';
 import { NAV_ITEMS } from '../../config/navigation';
+import { useAuth } from '../../context/AuthContext';
+import { IconButton } from '../ui';
 
 interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
 
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const displayName = user?.name ?? 'User';
+  const displayPlan = user?.plan ?? 'Premium Plan';
+  const initials = getInitials(displayName);
+
+  function handleLogout() {
+    logout();
+    onNavigate?.();
+    navigate('/login', { replace: true });
+  }
+
   return (
     <div className="flex h-full flex-col justify-between bg-surface px-4 py-5">
       <div>
@@ -77,16 +101,26 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* User Profile Block */}
       <div className="mt-6 border-t border-white/[0.08] pt-4">
-        <div className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 border border-white/[0.06]">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-purple to-accent-coral text-xs font-semibold text-white">
-            JS
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-purple to-accent-coral text-xs font-semibold text-white">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white">
+                {displayName}
+              </p>
+              <p className="truncate text-xs text-accent-teal">{displayPlan}</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">
-              Jessica Smith
-            </p>
-            <p className="truncate text-xs text-accent-teal">Premium Plan</p>
-          </div>
+
+          <IconButton
+            label="Log out"
+            onClick={handleLogout}
+            className="h-8 w-8 shrink-0 border-0 bg-transparent text-slate-400 hover:bg-white/[0.08] hover:text-accent-coral"
+          >
+            <LogOut className="h-4 w-4" />
+          </IconButton>
         </div>
       </div>
     </div>
@@ -117,4 +151,3 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
     </>
   );
 }
-

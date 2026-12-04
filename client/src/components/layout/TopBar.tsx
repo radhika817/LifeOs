@@ -1,4 +1,5 @@
 import { Bell, Menu, Search } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { IconButton } from '../ui';
 
 interface TopBarProps {
@@ -6,6 +7,14 @@ interface TopBarProps {
 }
 
 export function TopBar({ onOpenMobileMenu }: TopBarProps) {
+  const { user } = useAuth();
+  const initials = (user?.name ?? 'U')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-white/[0.08] bg-canvas/80 px-4 backdrop-blur-md sm:px-6">
       <div className="flex flex-1 items-center gap-3">
@@ -39,10 +48,9 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           aria-label="User profile"
           className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-accent-purple to-accent-coral text-xs font-semibold text-white ring-2 ring-white/[0.08] transition-transform hover:scale-105"
         >
-          JS
+          {initials}
         </button>
       </div>
     </header>
   );
 }
-
