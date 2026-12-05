@@ -1,20 +1,35 @@
 import { query } from '../db/pool.js';
 import { AppError } from '../utils/AppError.js';
+import { computeGoalProgressAndStatus } from './goalStatus.js';
 
-async function recomputeGoalProgress(userId, goalId) {
+async function recomputeGoalState(userId, goalId) {
+  const {
+    rows: [goal],
+  } = await query(
+    `SELECT to_char(due_date, 'YYYY-MM-DD') AS due_date, progress
+     FROM goals
+     WHERE id = $1 AND user_id = $2`,
+    [goalId, userId]
+  );
+
+  if (!goal) return;
+
   const { rows: milestones } = await query(
     `SELECT completed FROM milestones WHERE goal_id = $1 AND user_id = $2`,
     [goalId, userId]
   );
 
-  if (milestones.length === 0) return;
-
-  const completedCount = milestones.filter((m) => m.completed).length;
-  const progress = Math.round((completedCount / milestones.length) * 100);
+  const { progress, status } = computeGoalProgressAndStatus({
+    dueDate: goal.due_date,
+    milestones,
+    currentProgress: goal.progress,
+  });
 
   await query(
-    `UPDATE goals SET progress = $1, updated_at = NOW() WHERE id = $2 AND user_id = $3`,
-    [progress, goalId, userId]
+    `UPDATE goals
+     SET progress = $1, status = $2, updated_at = NOW()
+     WHERE id = $3 AND user_id = $4`,
+    [progress, status, goalId, userId]
   );
 }
 
@@ -51,20 +66,30 @@ export async function listGoals(userId) {
 
   return goals.map((goal) => {
     const list = byGoal.get(goal.id) ?? [];
-    const computedProgress =
-      list.length > 0
-        ? Math.round((list.filter((m) => m.completed).length / list.length) * 100)
-        : goal.progress;
+    const computed = computeGoalProgressAndStatus({
+      dueDate: goal.due_date,
+      milestones: list,
+      currentProgress: goal.progress,
+    });
 
     return {
       ...goal,
-      progress: computedProgress,
+      progress: computed.progress,
+      status: list.length > 0 || goal.status !== 'completed' ? computed.status : goal.status,
       milestones: list,
     };
   });
 }
 
 export async function createGoal(userId, data) {
+  const { progress, status } = computeGoalProgressAndStatus({
+    dueDate: data.due_date ?? null,
+    milestones: [],
+    currentProgress: data.progress ?? 0,
+  });
+
+  const resolvedStatus = data.status === 'completed' ? 'completed' : status;
+
   const {
     rows: [goal],
   } = await query(
@@ -79,9 +104,9 @@ export async function createGoal(userId, data) {
       data.description ?? null,
       data.category ?? null,
       data.due_date ?? null,
-      data.status ?? 'active',
+      resolvedStatus,
       data.priority ?? 'medium',
-      data.progress ?? 0,
+      progress,
     ]
   );
 
@@ -127,7 +152,20 @@ export async function updateGoal(userId, goalId, data) {
     throw new AppError('Goal not found', 404);
   }
 
-  return rows[0];
+  await recomputeGoalState(userId, goalId);
+
+  const {
+    rows: [updated],
+  } = await query(
+    `SELECT id, user_id, title, description, category,
+            to_char(due_date, 'YYYY-MM-DD') AS due_date,
+            status, priority, progress, created_at, updated_at
+     FROM goals
+     WHERE id = $1 AND user_id = $2`,
+    [goalId, userId]
+  );
+
+  return updated;
 }
 
 export async function deleteGoal(userId, goalId) {
@@ -161,7 +199,7 @@ export async function createMilestone(userId, goalId, data) {
     [userId, goalId, data.title, data.due_date ?? null, data.completed ?? false]
   );
 
-  await recomputeGoalProgress(userId, goalId);
+  await recomputeGoalState(userId, goalId);
   return milestone;
 }
 
@@ -194,7 +232,7 @@ export async function updateMilestone(userId, goalId, milestoneId, data) {
     throw new AppError('Milestone not found', 404);
   }
 
-  await recomputeGoalProgress(userId, goalId);
+  await recomputeGoalState(userId, goalId);
   return rows[0];
 }
 
@@ -208,6 +246,5 @@ export async function deleteMilestone(userId, goalId, milestoneId) {
     throw new AppError('Milestone not found', 404);
   }
 
-  await recomputeGoalProgress(userId, goalId);
+  await recomputeGoalState(userId, goalId);
 }
-
