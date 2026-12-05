@@ -1,0 +1,4 @@
+ALTER TABLE habits
+  ADD COLUMN IF NOT EXISTS stacked_after_habit_id UUID REFERENCES habits(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS reminder_time TEXT;
+

@@ -7,6 +7,8 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { DashboardPage } from './pages/DashboardPage';
 import { GoalsPage } from './pages/GoalsPage';
+import { HabitsPage } from './pages/HabitsPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { PlannerPage } from './pages/PlannerPage';
@@ -25,6 +27,8 @@ function renderRoutePage(path: string, label: string) {
   if (path === '/') return <DashboardPage />;
   if (path === '/planner') return <PlannerPage />;
   if (path === '/goals') return <GoalsPage />;
+  if (path === '/habits') return <HabitsPage />;
+  if (path === '/analytics') return <AnalyticsPage />;
   return <PlaceholderPage title={label} />;
 }
 

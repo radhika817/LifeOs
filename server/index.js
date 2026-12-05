@@ -9,6 +9,7 @@ import taskRoutes from './src/routes/taskRoutes.js';
 import goalRoutes from './src/routes/goalRoutes.js';
 import habitRoutes from './src/routes/habitRoutes.js';
 import dashboardRoutes from './src/routes/dashboardRoutes.js';
+import analyticsRoutes from './src/routes/analyticsRoutes.js';
 
 dotenv.config();
 
@@ -43,6 +44,7 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/goals', goalRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });

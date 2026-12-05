@@ -1,37 +1,23 @@
 import { query } from '../db/pool.js';
 import { AppError } from '../utils/AppError.js';
+import {
+  currentStreak,
+  longestStreak,
+  successRate,
+  weeklyConsistency,
+} from './habitStats.js';
 
-function getLastNDates(n) {
-  const dates = [];
-  const now = new Date();
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
-    dates.push(d.toISOString().slice(0, 10));
-  }
-  return dates;
-}
-
-function computeStreak(logsByDate) {
-  let streak = 0;
-  const now = new Date();
-  for (let i = 0; i < 60; i++) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
-    const key = d.toISOString().slice(0, 10);
-    if (logsByDate.get(key) === true) {
-      streak++;
-    } else if (i === 0) {
-      // Allow today to be unlogged yet without breaking yesterday's streak
-      continue;
-    } else {
-      break;
-    }
-  }
-  return streak;
+function getDateStr(offset = 0) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
 }
 
 export async function listHabits(userId) {
   const { rows: habits } = await query(
-    `SELECT id, user_id, name, icon, frequency, target_per_week, archived, created_at, updated_at
+    `SELECT id, user_id, name, icon, frequency, target_per_week,
+            archived, stacked_after_habit_id, reminder_time,
+            created_at, updated_at
      FROM habits
      WHERE user_id = $1 AND archived = FALSE
      ORDER BY created_at ASC`,
@@ -46,36 +32,42 @@ export async function listHabits(userId) {
      FROM habit_logs
      WHERE user_id = $1
        AND habit_id = ANY($2::uuid[])
-       AND log_date >= CURRENT_DATE - INTERVAL '59 days'
+       AND log_date >= CURRENT_DATE - INTERVAL '90 days'
      ORDER BY log_date ASC`,
     [userId, habitIds]
   );
 
-  const last7Dates = getLastNDates(7);
   const logsByHabit = new Map();
-
   for (const log of logs) {
     if (!logsByHabit.has(log.habit_id)) {
-      logsByHabit.set(log.habit_id, new Map());
+      logsByHabit.set(log.habit_id, []);
     }
-    logsByHabit.get(log.habit_id).set(log.log_date, log.completed);
+    logsByHabit.get(log.habit_id).push(log);
   }
 
+  const todayStr = getDateStr(0);
+
   return habits.map((habit) => {
-    const map = logsByHabit.get(habit.id) ?? new Map();
-    const last7Logs = last7Dates.map((date) => ({
-      log_date: date,
-      completed: map.get(date) ?? false,
-    }));
-    const completedIn7 = last7Logs.filter((l) => l.completed).length;
-    const successRate = Math.round((completedIn7 / 7) * 100);
-    const currentStreak = computeStreak(map);
+    const habitLogs = logsByHabit.get(habit.id) ?? [];
+    const last7 = weeklyConsistency(habitLogs, todayStr);
+    const logMap = new Map(habitLogs.map((l) => [l.log_date, l.completed]));
+
+    const logs30 = Array.from({ length: 30 }, (_, idx) => {
+      const dateStr = getDateStr(idx - 29);
+      return {
+        log_date: dateStr,
+        completed: logMap.get(dateStr) ?? false,
+      };
+    });
 
     return {
       ...habit,
-      logs: last7Logs,
-      currentStreak,
-      successRate,
+      logs: last7,
+      logs30,
+      todayDone: logMap.get(todayStr) ?? false,
+      currentStreak: currentStreak(habitLogs, todayStr),
+      longestStreak: longestStreak(habitLogs),
+      successRate: successRate(habitLogs, 30, habit.target_per_week, todayStr),
     };
   });
 }
@@ -84,9 +76,14 @@ export async function createHabit(userId, data) {
   const {
     rows: [habit],
   } = await query(
-    `INSERT INTO habits (user_id, name, icon, frequency, target_per_week, archived)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING id, user_id, name, icon, frequency, target_per_week, archived, created_at, updated_at`,
+    `INSERT INTO habits (
+       user_id, name, icon, frequency, target_per_week,
+       archived, stacked_after_habit_id, reminder_time
+     )
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+     RETURNING id, user_id, name, icon, frequency, target_per_week,
+               archived, stacked_after_habit_id, reminder_time,
+               created_at, updated_at`,
     [
       userId,
       data.name,
@@ -94,18 +91,40 @@ export async function createHabit(userId, data) {
       data.frequency ?? 'daily',
       data.target_per_week ?? 7,
       data.archived ?? false,
+      data.stacked_after_habit_id ?? null,
+      data.reminder_time ?? null,
     ]
   );
 
-  return { ...habit, logs: [], currentStreak: 0, successRate: 0 };
+  return {
+    ...habit,
+    logs: weeklyConsistency([]),
+    logs30: [],
+    todayDone: false,
+    currentStreak: 0,
+    longestStreak: 0,
+    successRate: 0,
+  };
 }
 
 export async function updateHabit(userId, habitId, data) {
+  if (data.stacked_after_habit_id === habitId) {
+    throw new AppError('A habit cannot be stacked after itself', 400);
+  }
+
   const fields = [];
   const params = [];
   let idx = 1;
 
-  for (const key of ['name', 'icon', 'frequency', 'target_per_week', 'archived']) {
+  for (const key of [
+    'name',
+    'icon',
+    'frequency',
+    'target_per_week',
+    'archived',
+    'stacked_after_habit_id',
+    'reminder_time',
+  ]) {
     if (key in data) {
       fields.push(`${key} = $${idx++}`);
       params.push(data[key]);
@@ -119,7 +138,9 @@ export async function updateHabit(userId, habitId, data) {
     `UPDATE habits
      SET ${fields.join(', ')}
      WHERE id = $${idx++} AND user_id = $${idx}
-     RETURNING id, user_id, name, icon, frequency, target_per_week, archived, created_at, updated_at`,
+     RETURNING id, user_id, name, icon, frequency, target_per_week,
+               archived, stacked_after_habit_id, reminder_time,
+               created_at, updated_at`,
     params
   );
 
@@ -150,7 +171,7 @@ export async function logHabitDay(userId, habitId, data) {
     throw new AppError('Habit not found', 404);
   }
 
-  const logDate = data.log_date ?? new Date().toISOString().slice(0, 10);
+  const logDate = data.log_date ?? getDateStr(0);
   const completed = data.completed ?? true;
 
   const {
@@ -166,4 +187,3 @@ export async function logHabitDay(userId, habitId, data) {
 
   return log;
 }
-
