@@ -179,6 +179,54 @@ export async function deleteGoal(userId, goalId) {
   }
 }
 
+export async function getGoalDetail(userId, goalId) {
+  const {
+    rows: [goal],
+  } = await query(
+    `SELECT id, user_id, title, description, category,
+            to_char(due_date, 'YYYY-MM-DD') AS due_date,
+            status, priority, progress, created_at, updated_at
+     FROM goals
+     WHERE id = $1 AND user_id = $2`,
+    [goalId, userId]
+  );
+
+  if (!goal) {
+    throw new AppError('Goal not found', 404);
+  }
+
+  const [milestonesRes, tasksRes] = await Promise.all([
+    query(
+      `SELECT id, title, to_char(due_date, 'YYYY-MM-DD') AS due_date, completed
+       FROM milestones
+       WHERE goal_id = $1 AND user_id = $2
+       ORDER BY created_at ASC`,
+      [goalId, userId]
+    ),
+    query(
+      `SELECT id, title, category, to_char(due_date, 'YYYY-MM-DD') AS due_date, priority, status
+       FROM tasks
+       WHERE goal_id = $1 AND user_id = $2
+       ORDER BY due_date ASC NULLS LAST, created_at ASC`,
+      [goalId, userId]
+    ),
+  ]);
+
+  const computed = computeGoalProgressAndStatus({
+    dueDate: goal.due_date,
+    milestones: milestonesRes.rows,
+    currentProgress: goal.progress,
+  });
+
+  return {
+    ...goal,
+    progress: computed.progress,
+    status: computed.status,
+    milestones: milestonesRes.rows,
+    tasks: tasksRes.rows,
+  };
+}
+
 export async function createMilestone(userId, goalId, data) {
   const goalCheck = await query(
     'SELECT id FROM goals WHERE id = $1 AND user_id = $2',
