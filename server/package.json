@@ -10,6 +10,7 @@
     "start": "node index.js",
     "migrate": "node src/db/migrate.js",
     "seed": "node src/db/seed.js",
+    "embed:backfill": "node src/db/backfillEmbeddings.js",
     "test": "node --test"
   },
   "dependencies": {

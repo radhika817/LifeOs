@@ -13,6 +13,7 @@ import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SecondBrainPage } from './pages/SecondBrainPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +29,7 @@ function renderRoutePage(path: string, label: string) {
   if (path === '/planner') return <PlannerPage />;
   if (path === '/goals') return <GoalsPage />;
   if (path === '/habits') return <HabitsPage />;
+  if (path === '/second-brain') return <SecondBrainPage />;
   if (path === '/analytics') return <AnalyticsPage />;
   return <PlaceholderPage title={label} />;
 }

@@ -19,72 +19,6 @@ export interface ApiTask {
   updated_at: string;
 }
 
-export interface ApiHabitLog {
-  log_date: string;
-  weekday?: string;
-  completed: boolean;
-  logged?: boolean;
-}
-
-export interface ApiHabit {
-  id: string;
-  user_id: string;
-  name: string;
-  icon: string | null;
-  frequency: string;
-  target_per_week: number;
-  archived: boolean;
-  stacked_after_habit_id: string | null;
-  reminder_time: string | null;
-  logs: ApiHabitLog[];
-  logs30: ApiHabitLog[];
-  todayDone: boolean;
-  currentStreak: number;
-  longestStreak: number;
-  successRate: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface AnalyticsResponse {
-  range: 'week' | 'month';
-  startDate: string;
-  tasks: {
-    completedPerDay: { date: string; label: string; completed: number }[];
-    completionRate: number;
-    byCategory: { category: string; count: number }[];
-    overdueCount: number;
-    totalTasks: number;
-    completedTasks: number;
-  };
-  goals: {
-    completionPercentage: number;
-    atRiskCount: number;
-    items: { id: string; title: string; progress: number; status: GoalStatusApi }[];
-  };
-  habits: {
-    consistencyScore: number;
-    label: 'Weak' | 'Okay' | 'Strong' | 'Excellent';
-    summary: string;
-    doneToday: number;
-    totalHabits: number;
-    bestStreak: number;
-    successRate: number;
-    weeklyTrend: { date: string; weekday: string; rate: number; isBest: boolean }[];
-    bestHabit: string | null;
-    worstHabit: string | null;
-    bestWeekday: string;
-  };
-  consistencyBreakdown: {
-    key: string;
-    label: string;
-    score: number;
-    max: number;
-    color: string;
-  }[];
-  insights: string[];
-}
-
 export interface ApiMilestone {
   id: string;
   user_id: string;
@@ -94,72 +28,6 @@ export interface ApiMilestone {
   completed: boolean;
   created_at: string;
   updated_at: string;
-}
-
-export interface ApiHabitLog {
-  log_date: string;
-  weekday?: string;
-  completed: boolean;
-  logged?: boolean;
-}
-
-export interface ApiHabit {
-  id: string;
-  user_id: string;
-  name: string;
-  icon: string | null;
-  frequency: string;
-  target_per_week: number;
-  archived: boolean;
-  stacked_after_habit_id: string | null;
-  reminder_time: string | null;
-  logs: ApiHabitLog[];
-  logs30: ApiHabitLog[];
-  todayDone: boolean;
-  currentStreak: number;
-  longestStreak: number;
-  successRate: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface AnalyticsResponse {
-  range: 'week' | 'month';
-  startDate: string;
-  tasks: {
-    completedPerDay: { date: string; label: string; completed: number }[];
-    completionRate: number;
-    byCategory: { category: string; count: number }[];
-    overdueCount: number;
-    totalTasks: number;
-    completedTasks: number;
-  };
-  goals: {
-    completionPercentage: number;
-    atRiskCount: number;
-    items: { id: string; title: string; progress: number; status: GoalStatusApi }[];
-  };
-  habits: {
-    consistencyScore: number;
-    label: 'Weak' | 'Okay' | 'Strong' | 'Excellent';
-    summary: string;
-    doneToday: number;
-    totalHabits: number;
-    bestStreak: number;
-    successRate: number;
-    weeklyTrend: { date: string; weekday: string; rate: number; isBest: boolean }[];
-    bestHabit: string | null;
-    worstHabit: string | null;
-    bestWeekday: string;
-  };
-  consistencyBreakdown: {
-    key: string;
-    label: string;
-    score: number;
-    max: number;
-    color: string;
-  }[];
-  insights: string[];
 }
 
 export type GoalStatusApi = 'active' | 'completed' | 'at_risk';
@@ -245,3 +113,34 @@ export interface AnalyticsResponse {
   insights: string[];
 }
 
+export interface ApiNote {
+  id: string;
+  user_id: string;
+  title: string;
+  content: string;
+  source_url: string | null;
+  tags: string[];
+  pinned: boolean;
+  has_embedding?: boolean;
+  similarity?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NoteSearchResponse {
+  mode: 'semantic' | 'keyword';
+  results: ApiNote[];
+}
+
+export type MemoryKind = 'fact' | 'preference' | 'context';
+
+export interface ApiMemory {
+  id: string;
+  user_id: string;
+  content: string;
+  kind: MemoryKind;
+  source_note_id: string | null;
+  has_embedding?: boolean;
+  created_at: string;
+  updated_at: string;
+}

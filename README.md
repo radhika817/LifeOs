@@ -24,6 +24,10 @@ lifeos/
 ├── server/                  # Express API server
 │   ├── index.js             # Entry point with GET /api/health
 │   └── .env.example
+├── ai-service/              # Python FastAPI AI & embedding service
+│   ├── app/main.py          # /health and /embed (Gemini embeddings)
+│   ├── requirements.txt
+│   └── .env.example
 └── package.json             # Root monorepo scripts (concurrently)
 ```
 
@@ -54,13 +58,44 @@ lifeos/
 
 | Script | Description |
 | --- | --- |
-| `npm run dev` | Run client and server concurrently |
+| `npm run dev` | Run client, server, and Python AI service concurrently |
 | `npm run dev:client` | Run Vite dev server only |
 | `npm run dev:server` | Run Express server with nodemon |
+| `npm run dev:ai` | Run Python FastAPI AI service (`uvicorn` on `:8000`) |
 | `npm run build` | Type-check and build `/client` for production |
 | `npm run migrate` | Run pending SQL migrations in `/server` |
 | `npm run seed` | Seed demo user & sample data into PostgreSQL |
+| `npm run embed:backfill` | Embed all notes & memories missing pgvector embeddings |
 | `npm run install:all` | Install dependencies for root, client, and server |
+
+## Python AI Service (`/ai-service`)
+
+1. **Create a virtual environment & install dependencies**:
+
+   ```bash
+   python3 -m venv ai-service/.venv
+   ai-service/.venv/bin/pip install -r ai-service/requirements.txt
+   ```
+
+2. **Configure environment variables**:
+
+   ```bash
+   cp ai-service/.env.example ai-service/.env
+   # Set GEMINI_API_KEY and AI_SERVICE_SECRET in ai-service/.env
+   # Ensure AI_SERVICE_SECRET matches server/.env
+   ```
+
+   Environment variables:
+   - `GEMINI_API_KEY`: Google Gemini API key (never logged or returned)
+   - `EMBEDDING_MODEL`: `gemini-embedding-001`
+   - `EMBEDDING_DIM`: `1536`
+   - `AI_SERVICE_SECRET`: Shared secret required in `X-Service-Secret` header
+
+3. **Run standalone**:
+
+   ```bash
+   npm run dev:ai
+   ```
 
 ## Database setup
 
@@ -130,3 +165,17 @@ lifeos/
 
 ### Dashboard (`/api/dashboard`, protected)
 - `GET /api/dashboard` — Aggregated summary (today/tomorrow tasks, top 3 goals, goal stats, 7-day habit summary, weekly productivity stats)
+
+### Analytics (`/api/analytics`, protected)
+- `GET /api/analytics?range=week|month` — Tasks, goals, habit consistency breakdown, and rule-based insights
+
+### Second Brain — Notes & Memories (`/api/notes`, `/api/memories`, protected)
+- `GET /api/notes` — List notes (filters: `tag`, `q`, `pinned`)
+- `GET /api/notes/search?q=...` — Semantic pgvector search with automatic PostgreSQL full-text keyword fallback
+- `POST /api/notes` — Create a note (embeds in background)
+- `POST /api/notes/from-url` — Save a link note with SSRF protection
+- `PATCH /api/notes/:id` — Update a note
+- `DELETE /api/notes/:id` — Delete a note
+- `GET /api/memories` — List saved memories
+- `POST /api/memories` — Save a memory fact/preference (embeds in background)
+- `DELETE /api/memories/:id` — Delete a memory
