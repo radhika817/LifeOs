@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getAgentActions,
+  getAgentBriefing,
   getAgentChatHistory,
   postAgentChat,
   postConfirmAction,
@@ -13,6 +14,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.get('/briefing', getAgentBriefing);
 router.post('/chat', postAgentChat);
 router.get('/chat/history', getAgentChatHistory);
 router.get('/actions', getAgentActions);

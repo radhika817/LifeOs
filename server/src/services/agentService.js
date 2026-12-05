@@ -3,9 +3,15 @@ import { z } from 'zod';
 import { pool, query } from '../db/pool.js';
 import { mintInternalToken } from '../middleware/auth.js';
 import { AppError } from '../utils/AppError.js';
+import { getDashboardSummary } from './dashboardService.js';
+import { computeGoalProgressAndStatus } from './goalStatus.js';
+import { createMemory } from './memoryService.js';
 
 const AI_SERVICE_URL = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const AI_SERVICE_SECRET = process.env.AI_SERVICE_SECRET || '';
+
+// Daily morning briefing cache keyed by `${userId}:${YYYY-MM-DD}`
+const briefingCache = new Map();
 
 const createTaskActionSchema = z.object({
   title: z.string().trim().min(1).max(250),
@@ -45,6 +51,51 @@ const rescheduleTasksActionSchema = z.object({
 
 const deleteTaskActionSchema = z.object({
   task_id: z.string().uuid(),
+});
+
+const createGoalActionSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(2000).nullable().optional(),
+  category: z.string().trim().max(50).nullable().optional(),
+  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).optional().default('medium'),
+  milestones: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(200),
+        due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+      })
+    )
+    .optional()
+    .default([]),
+});
+
+const addMilestonesActionSchema = z.object({
+  goal_id: z.string().uuid(),
+  milestones: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(200),
+        due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+      })
+    )
+    .min(1),
+});
+
+const updateGoalActionSchema = z.object({
+  goal_id: z.string().uuid(),
+  title: z.string().trim().min(1).max(200).optional(),
+  description: z.string().max(2000).nullable().optional(),
+  category: z.string().trim().max(50).nullable().optional(),
+  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  priority: z.enum(['low', 'medium', 'high', 'critical']).optional(),
+  status: z.enum(['active', 'completed', 'at_risk']).optional(),
+});
+
+const saveMemoryActionSchema = z.object({
+  content: z.string().trim().min(1).max(2000),
+  kind: z.enum(['fact', 'preference', 'context']).optional().default('fact'),
+  source_note_id: z.string().uuid().nullable().optional(),
 });
 
 export async function createPendingAction(userId, data) {
@@ -100,6 +151,31 @@ export async function getChatHistory(userId) {
   return rows;
 }
 
+async function recomputeGoalInTx(client, userId, goalId) {
+  const { rows: goals } = await client.query(
+    `SELECT to_char(due_date, 'YYYY-MM-DD') AS due_date, progress
+     FROM goals WHERE id = $1 AND user_id = $2`,
+    [goalId, userId]
+  );
+  if (goals.length === 0) return;
+
+  const { rows: milestones } = await client.query(
+    `SELECT completed FROM milestones WHERE goal_id = $1 AND user_id = $2`,
+    [goalId, userId]
+  );
+
+  const computed = computeGoalProgressAndStatus({
+    dueDate: goals[0].due_date,
+    milestones,
+    currentProgress: goals[0].progress,
+  });
+
+  await client.query(
+    `UPDATE goals SET progress = $1, status = $2, updated_at = NOW() WHERE id = $3 AND user_id = $4`,
+    [computed.progress, computed.status, goalId, userId]
+  );
+}
+
 export async function applyActionInTransaction(client, userId, actionId) {
   const { rows } = await client.query(
     `SELECT * FROM agent_actions WHERE id = $1 AND user_id = $2 FOR UPDATE`,
@@ -128,7 +204,7 @@ export async function applyActionInTransaction(client, userId, actionId) {
        )
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'todo', $9)
        RETURNING id, title, category, to_char(due_date, 'YYYY-MM-DD') AS due_date,
-                 scheduled_start, scheduled_end, priority, status`,
+                 scheduled_start, scheduled_end, priority, status, goal_id`,
       [
         userId,
         parsed.title,
@@ -203,6 +279,96 @@ export async function applyActionInTransaction(client, userId, actionId) {
     );
     if (rowCount === 0) throw new AppError('Target task not found', 404);
     result = { deleted: parsed.task_id };
+  } else if (action.action_type === 'create_goal') {
+    const parsed = createGoalActionSchema.parse(action.payload);
+    const { status, progress } = computeGoalProgressAndStatus({
+      dueDate: parsed.due_date ?? null,
+      milestones: [],
+      currentProgress: 0,
+    });
+    const {
+      rows: [goal],
+    } = await client.query(
+      `INSERT INTO goals (user_id, title, description, category, due_date, status, priority, progress)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING id, title, category, to_char(due_date, 'YYYY-MM-DD') AS due_date, status, priority, progress`,
+      [
+        userId,
+        parsed.title,
+        parsed.description ?? null,
+        parsed.category ?? null,
+        parsed.due_date ?? null,
+        status,
+        parsed.priority,
+        progress,
+      ]
+    );
+    for (const m of parsed.milestones) {
+      await client.query(
+        `INSERT INTO milestones (user_id, goal_id, title, due_date, completed)
+         VALUES ($1, $2, $3, $4, FALSE)`,
+        [userId, goal.id, m.title, m.due_date ?? null]
+      );
+    }
+    result = { goal };
+  } else if (action.action_type === 'add_milestones') {
+    const parsed = addMilestonesActionSchema.parse(action.payload);
+    const goalCheck = await client.query(
+      'SELECT id FROM goals WHERE id = $1 AND user_id = $2',
+      [parsed.goal_id, userId]
+    );
+    if (goalCheck.rows.length === 0) {
+      throw new AppError('Target goal not found', 404);
+    }
+    const createdMilestones = [];
+    for (const m of parsed.milestones) {
+      const {
+        rows: [ms],
+      } = await client.query(
+        `INSERT INTO milestones (user_id, goal_id, title, due_date, completed)
+         VALUES ($1, $2, $3, $4, FALSE)
+         RETURNING id, goal_id, title, to_char(due_date, 'YYYY-MM-DD') AS due_date, completed`,
+        [userId, parsed.goal_id, m.title, m.due_date ?? null]
+      );
+      createdMilestones.push(ms);
+    }
+    await recomputeGoalInTx(client, userId, parsed.goal_id);
+    result = { milestones: createdMilestones };
+  } else if (action.action_type === 'update_goal') {
+    const parsed = updateGoalActionSchema.parse(action.payload);
+    const fields = [];
+    const params = [];
+    let idx = 1;
+    for (const key of ['title', 'description', 'category', 'due_date', 'priority', 'status']) {
+      if (key in parsed && parsed[key] !== undefined) {
+        fields.push(`${key} = $${idx++}`);
+        params.push(parsed[key]);
+      }
+    }
+    if (fields.length > 0) {
+      fields.push('updated_at = NOW()');
+      params.push(parsed.goal_id, userId);
+      const { rows: updated } = await client.query(
+        `UPDATE goals SET ${fields.join(', ')} WHERE id = $${idx++} AND user_id = $${idx}
+         RETURNING id, title, status, progress`,
+        params
+      );
+      if (updated.length === 0) throw new AppError('Target goal not found', 404);
+      result = { goal: updated[0] };
+    }
+  } else if (action.action_type === 'save_memory') {
+    const parsed = saveMemoryActionSchema.parse(action.payload);
+    const {
+      rows: [memory],
+    } = await client.query(
+      `INSERT INTO memories (user_id, content, kind, source_note_id)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, content, kind, source_note_id, created_at`,
+      [userId, parsed.content, parsed.kind, parsed.source_note_id ?? null]
+    );
+    // Trigger background embedding asynchronously if available
+    createMemory(userId, { content: parsed.content, kind: parsed.kind }).catch(() => {});
+    result = { memory };
   } else {
     throw new AppError(`Unsupported action type: ${action.action_type}`, 400);
   }
@@ -278,30 +444,26 @@ export async function rejectAction(userId, actionId) {
 }
 
 export async function runAgentChat(userId, message) {
-  // 1. Store user message
   await query(
     `INSERT INTO chat_messages (user_id, role, content) VALUES ($1, 'user', $2)`,
     [userId, message]
   );
 
-  // 2. Load recent history
   const { rows: historyRows } = await query(
     `SELECT role, content
      FROM chat_messages
      WHERE user_id = $1
      ORDER BY created_at DESC
-     LIMIT 10`,
+     LIMIT 20`,
     [userId]
   );
-  const history = historyRows.reverse().slice(0, -1); // exclude just-inserted user message
+  const history = historyRows.reverse().slice(0, -1);
 
-  // 3. Mint short-lived internal token (5 min)
   const internalToken = mintInternalToken(userId);
   const conversationId = crypto.randomUUID();
 
-  // 4. Call Python AI service /agent/run
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 50000);
+  const timer = setTimeout(() => controller.abort(), 55000);
 
   let aiData;
   try {
@@ -336,14 +498,12 @@ export async function runAgentChat(userId, message) {
     throw new AppError('Could not reach the AI service. Please ensure it is running.', 503);
   }
 
-  // 5. Store assistant reply
   const reply = aiData.reply || 'Done.';
   await query(
     `INSERT INTO chat_messages (user_id, role, content) VALUES ($1, 'assistant', $2)`,
     [userId, reply]
   );
 
-  // 6. Fetch pending actions created during this turn
   const actionIds = Array.isArray(aiData.proposed_action_ids) ? aiData.proposed_action_ids : [];
   let actions = [];
   if (actionIds.length > 0) {
@@ -362,7 +522,114 @@ export async function runAgentChat(userId, message) {
     reply,
     actions,
     trace: Array.isArray(aiData.trace) ? aiData.trace : [],
+    structured_review: aiData.structured_review ?? null,
     conversation_id: conversationId,
   };
 }
 
+export async function getMorningBriefing(userId, forceRefresh = false) {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const cacheKey = `${userId}:${todayStr}`;
+
+  if (!forceRefresh && briefingCache.has(cacheKey)) {
+    return briefingCache.get(cacheKey);
+  }
+
+  const summary = await getDashboardSummary(userId);
+  const pendingToday = summary.todayTasks.filter((t) => t.status !== 'done');
+  const highPriorityToday = pendingToday.filter(
+    (t) => t.priority === 'high' || t.priority === 'critical'
+  );
+  const atRiskGoal = summary.goals.find((g) => g.status === 'at_risk');
+
+  // Try AI-generated briefing first; fall back cleanly if AI key/service unavailable
+  try {
+    const internalToken = mintInternalToken(userId);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const res = await fetch(`${AI_SERVICE_URL}/agent/briefing`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Service-Secret': AI_SERVICE_SECRET,
+      },
+      body: JSON.stringify({
+        user_id: userId,
+        internal_token: internalToken,
+        conversation_id: `briefing-${todayStr}`,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    if (res.ok) {
+      const aiData = await res.json();
+      const actionIds = Array.isArray(aiData.proposed_action_ids)
+        ? aiData.proposed_action_ids
+        : [];
+      let actions = [];
+      if (actionIds.length > 0) {
+        const { rows } = await query(
+          `SELECT id, user_id, agent_name, action_type, summary, conversation_id,
+                  payload, status, created_at, resolved_at
+           FROM agent_actions
+           WHERE user_id = $1 AND id = ANY($2::uuid[])`,
+          [userId, actionIds]
+        );
+        actions = rows;
+      }
+
+      const payload = {
+        date: todayStr,
+        bullets: aiData.bullets || [],
+        actions,
+        trace: aiData.trace || [],
+        source: 'ai',
+      };
+      briefingCache.set(cacheKey, payload);
+      return payload;
+    }
+  } catch {
+    // Fall back to deterministic briefing below
+  }
+
+  const bullets = [
+    {
+      id: 'b1',
+      text: `${highPriorityToday.length} high-priority deadline${
+        highPriorityToday.length === 1 ? '' : 's'
+      } today`,
+      tone: 'coral',
+    },
+    {
+      id: 'b2',
+      text: `${pendingToday.length} pending task${
+        pendingToday.length === 1 ? '' : 's'
+      } remaining today`,
+      tone: 'blue',
+    },
+    {
+      id: 'b3',
+      text: `Habit streak at ${summary.habitSummary.streakDays} days (${summary.habitSummary.successRate}% rate)`,
+      tone: 'teal',
+    },
+    {
+      id: 'b4',
+      text: atRiskGoal
+        ? `Goal "${atRiskGoal.title}" is at risk (${atRiskGoal.progress}%)`
+        : `${summary.goals.length} active goals progressing on track`,
+      tone: 'purple',
+    },
+  ];
+
+  const pendingActions = await listActions(userId, 'pending');
+  const payload = {
+    date: todayStr,
+    bullets,
+    actions: pendingActions.slice(0, 5),
+    trace: [{ node: 'Briefing Summary', duration_ms: 5, status: 'ok' }],
+    source: 'fallback',
+  };
+  briefingCache.set(cacheKey, payload);
+  return payload;
+}

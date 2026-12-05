@@ -5,6 +5,7 @@ import {
   confirmAllActions,
   createPendingAction,
   getChatHistory,
+  getMorningBriefing,
   listActions,
   rejectAction,
   runAgentChat,
@@ -20,10 +21,25 @@ const confirmAllSchema = z.object({
 
 const internalCreateActionSchema = z.object({
   agent_name: z.string().trim().min(1),
-  action_type: z.enum(['create_task', 'update_task', 'reschedule_tasks', 'delete_task']),
+  action_type: z.enum([
+    'create_task',
+    'update_task',
+    'reschedule_tasks',
+    'delete_task',
+    'create_goal',
+    'add_milestones',
+    'update_goal',
+    'save_memory',
+  ]),
   summary: z.string().max(500).nullable().optional(),
   conversation_id: z.string().max(100).nullable().optional(),
   payload: z.record(z.unknown()),
+});
+
+export const getAgentBriefing = asyncHandler(async (req, res) => {
+  const refresh = req.query.refresh === 'true';
+  const briefing = await getMorningBriefing(req.user.id, refresh);
+  res.json(briefing);
 });
 
 export const postAgentChat = asyncHandler(async (req, res) => {

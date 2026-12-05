@@ -1,10 +1,27 @@
 from typing import Any, List, Literal, Optional
 from pydantic import BaseModel, Field
 
+IntentType = Literal[
+    "plan_day",
+    "manage_tasks",
+    "manage_goals",
+    "memory_query",
+    "save_memory",
+    "weekly_review",
+    "general_chat",
+    "unsupported",
+]
+
 
 class ChatHistoryMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str
+
+
+class TraceStep(BaseModel):
+    node: str
+    duration_ms: int = 0
+    status: Literal["ok", "error", "skipped"] = "ok"
 
 
 class AgentRunRequest(BaseModel):
@@ -18,27 +35,30 @@ class AgentRunRequest(BaseModel):
 class AgentRunResponse(BaseModel):
     reply: str
     proposed_action_ids: List[str] = Field(default_factory=list)
-    trace: List[str] = Field(default_factory=list)
+    trace: List[TraceStep] = Field(default_factory=list)
+    structured_review: Optional[dict[str, Any]] = None
 
 
-class IntentClassification(BaseModel):
-    intent: Literal["plan_day", "manage_tasks", "general_chat", "unsupported"]
-    dates: List[str] = Field(
-        default_factory=list,
-        description="Extracted ISO dates YYYY-MM-DD mentioned or implied (e.g. today/tomorrow).",
-    )
-    durations_minutes: List[int] = Field(
-        default_factory=list,
-        description="Extracted task durations in minutes.",
-    )
-    priorities: List[str] = Field(
-        default_factory=list,
-        description="Extracted priorities (low, medium, high, critical).",
-    )
-    reasoning: str = Field(
-        default="",
-        description="One-sentence summary of why this intent was chosen.",
-    )
+class BriefingRequest(BaseModel):
+    user_id: str
+    internal_token: str
+    conversation_id: str
+
+
+class BriefingResponse(BaseModel):
+    bullets: List[dict[str, Any]] = Field(default_factory=list)
+    proposed_action_ids: List[str] = Field(default_factory=list)
+    trace: List[TraceStep] = Field(default_factory=list)
+
+
+class MultiIntentClassification(BaseModel):
+    intents: List[IntentType] = Field(..., min_length=1)
+    dates: List[str] = Field(default_factory=list)
+    durations_minutes: List[int] = Field(default_factory=list)
+    priorities: List[str] = Field(default_factory=list)
+    goal_hint: Optional[str] = None
+    memory_hint: Optional[str] = None
+    reasoning: str = ""
 
 
 class CreateTaskPayload(BaseModel):
@@ -80,8 +100,36 @@ class DeleteTaskPayload(BaseModel):
     title: Optional[str] = None
 
 
-class ProposeActionResult(BaseModel):
-    action_id: str
-    summary: str
-    payload: dict[str, Any] = Field(default_factory=dict)
+class MilestoneInput(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    due_date: Optional[str] = None
 
+
+class CreateGoalPayload(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    category: Optional[str] = None
+    due_date: Optional[str] = None
+    priority: Literal["low", "medium", "high", "critical"] = "medium"
+    milestones: List[MilestoneInput] = Field(default_factory=list)
+
+
+class AddMilestonesPayload(BaseModel):
+    goal_id: str
+    milestones: List[MilestoneInput] = Field(..., min_length=1, max_length=12)
+
+
+class UpdateGoalPayload(BaseModel):
+    goal_id: str
+    title: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    due_date: Optional[str] = None
+    priority: Optional[Literal["low", "medium", "high", "critical"]] = None
+    status: Optional[Literal["active", "completed", "at_risk"]] = None
+
+
+class SaveMemoryPayload(BaseModel):
+    content: str = Field(..., min_length=1, max_length=2000)
+    kind: Literal["fact", "preference", "context"] = "fact"
+    source_note_id: Optional[str] = None

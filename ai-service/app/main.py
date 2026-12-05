@@ -10,7 +10,12 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.graph import build_agent_graph
-from app.schemas import AgentRunRequest, AgentRunResponse
+from app.schemas import (
+    AgentRunRequest,
+    AgentRunResponse,
+    BriefingRequest,
+    BriefingResponse,
+)
 
 load_dotenv()
 
@@ -129,6 +134,59 @@ async def run_agent(payload: AgentRunRequest):
 
     return AgentRunResponse(
         reply=final_state.get("reply", ""),
+        proposed_action_ids=final_state.get("proposed_action_ids", []),
+        trace=final_state.get("trace", []),
+        structured_review=final_state.get("structured_review"),
+    )
+
+
+@app.post(
+    "/agent/briefing",
+    response_model=BriefingResponse,
+    dependencies=[Depends(verify_service_secret)],
+)
+async def run_briefing(payload: BriefingRequest):
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY is not configured on AI service",
+        )
+
+    compiled = build_agent_graph()
+    prompt = (
+        "Generate my morning briefing: summarize today's deadlines, pending tasks, "
+        "one learning suggestion, and any at-risk goal, plus propose a suggested schedule."
+    )
+    initial_state = {
+        "message": prompt,
+        "history": [],
+        "user_id": payload.user_id,
+        "internal_token": payload.internal_token,
+        "conversation_id": payload.conversation_id,
+        "trace": [],
+        "agent_errors": [],
+    }
+    try:
+        final_state = await asyncio.wait_for(
+            asyncio.to_thread(compiled.invoke, initial_state),
+            timeout=30.0,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Briefing error: {type(exc).__name__}") from exc
+
+    lines = [
+        line.lstrip("-• ").strip()
+        for line in (final_state.get("reply") or "").splitlines()
+        if line.strip()
+    ][:4]
+    tones = ["coral", "blue", "teal", "purple"]
+    bullets = [
+        {"id": f"ai-b{i}", "text": txt, "tone": tones[i % len(tones)]}
+        for i, txt in enumerate(lines)
+    ]
+    return BriefingResponse(
+        bullets=bullets,
         proposed_action_ids=final_state.get("proposed_action_ids", []),
         trace=final_state.get("trace", []),
     )
