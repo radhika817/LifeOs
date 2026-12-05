@@ -1,3 +1,4 @@
+import asyncio
 import hmac
 import os
 from typing import List
@@ -7,6 +8,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+
+from app.graph import build_agent_graph
+from app.schemas import AgentRunRequest, AgentRunResponse
 
 load_dotenv()
 
@@ -82,4 +86,50 @@ def embed_texts(payload: EmbedRequest):
         ) from exc
 
     return EmbedResponse(embeddings=all_embeddings)
+
+
+@app.post(
+    "/agent/run",
+    response_model=AgentRunResponse,
+    dependencies=[Depends(verify_service_secret)],
+)
+async def run_agent(payload: AgentRunRequest):
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY is not configured on AI service",
+        )
+
+    compiled = build_agent_graph()
+    initial_state = {
+        "message": payload.message,
+        "history": [h.model_dump() for h in payload.history],
+        "user_id": payload.user_id,
+        "internal_token": payload.internal_token,
+        "conversation_id": payload.conversation_id,
+        "trace": [],
+    }
+
+    try:
+        final_state = await asyncio.wait_for(
+            asyncio.to_thread(compiled.invoke, initial_state),
+            timeout=45.0,
+        )
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(
+            status_code=504,
+            detail="AI agent timed out while planning your request",
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"AI agent error: {type(exc).__name__}",
+        ) from exc
+
+    return AgentRunResponse(
+        reply=final_state.get("reply", ""),
+        proposed_action_ids=final_state.get("proposed_action_ids", []),
+        trace=final_state.get("trace", []),
+    )
 
