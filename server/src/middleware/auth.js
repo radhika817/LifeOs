@@ -3,6 +3,26 @@ import { query } from '../db/pool.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
+function getInternalSecret() {
+  return process.env.INTERNAL_JWT_SECRET || `${process.env.JWT_SECRET}_internal`;
+}
+
+export function mintInternalToken(userId) {
+  return jwt.sign(
+    { sub: userId, scope: 'agent:internal' },
+    getInternalSecret(),
+    { expiresIn: '5m' }
+  );
+}
+
+export function verifyInternalJwt(token) {
+  const decoded = jwt.verify(token, getInternalSecret());
+  if (decoded?.scope !== 'agent:internal' || !decoded?.sub) {
+    throw new Error('Invalid internal token scope');
+  }
+  return decoded;
+}
+
 export const requireAuth = asyncHandler(async (req, _res, next) => {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
@@ -21,6 +41,10 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
     throw new AppError('Invalid or expired token', 401);
   }
 
+  if (decoded?.scope === 'agent:internal') {
+    throw new AppError('Internal token cannot be used on user endpoints', 401);
+  }
+
   const { rows } = await query(
     `SELECT id, email, name, plan, created_at, updated_at
      FROM users
@@ -36,3 +60,31 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   next();
 });
 
+export const requireInternalToken = asyncHandler(async (req, _res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    throw new AppError('Internal token required', 401);
+  }
+
+  const token = header.slice('Bearer '.length).trim();
+  let decoded;
+  try {
+    decoded = verifyInternalJwt(token);
+  } catch {
+    throw new AppError('Invalid, expired, or wrong-scope internal token', 401);
+  }
+
+  const { rows } = await query(
+    `SELECT id, email, name, plan
+     FROM users
+     WHERE id = $1`,
+    [decoded.sub]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError('User no longer exists', 401);
+  }
+
+  req.user = rows[0];
+  next();
+});

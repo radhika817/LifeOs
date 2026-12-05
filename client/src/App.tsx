@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { HabitsPage } from './pages/HabitsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AiAssistantPage } from './pages/AiAssistantPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { PlannerPage } from './pages/PlannerPage';
@@ -30,6 +31,7 @@ function renderRoutePage(path: string, label: string) {
   if (path === '/goals') return <GoalsPage />;
   if (path === '/habits') return <HabitsPage />;
   if (path === '/second-brain') return <SecondBrainPage />;
+  if (path === '/ai-assistant') return <AiAssistantPage />;
   if (path === '/analytics') return <AnalyticsPage />;
   return <PlaceholderPage title={label} />;
 }
@@ -53,6 +55,7 @@ export default function App() {
                       element={renderRoutePage(item.path, item.label)}
                     />
                   ))}
+                  <Route path="/assistant" element={<AiAssistantPage />} />
                 </Route>
               </Route>
 

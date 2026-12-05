@@ -84,3 +84,4 @@ class ProposeActionResult(BaseModel):
     action_id: str
     summary: str
     payload: dict[str, Any] = Field(default_factory=dict)
+

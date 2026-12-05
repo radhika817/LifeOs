@@ -97,6 +97,46 @@ lifeos/
    npm run dev:ai
    ```
 
+## Agent architecture
+
+LifeOS uses a **LangGraph** multi-agent workflow in `/ai-service` with a strict **propose-only safety rule**:
+
+```text
+User Message -> [Node /api/agent/chat] (mints 5m internal token)
+                        |
+                        v
+                 [Orchestrator] (classifies intent & extracts params)
+                        |
+             +----------+----------+
+             |                     |
+      (plan_day /            (general_chat /
+       manage_tasks)          unsupported)
+             |                     |
+             v                     v
+      [Planner Agent]       [General Responder]
+   (reads tasks/goals,             |
+    proposes actions)             END
+             |
+             v
+         [Composer] -> returns { reply, proposed_action_ids, trace }
+             |
+             v
+   User confirms in UI -> [Node POST /api/agent/actions/:id/confirm]
+                          (Zod validates & applies in DB transaction)
+```
+
+- Agents **never write directly to PostgreSQL**; they call `POST /internal/agent-actions` using the short-lived internal token to create `pending` rows in `agent_actions`.
+- Users review proposed actions in the AI Assistant chat and click **Confirm**, **Confirm all**, or **Reject**.
+
+### AI Assistant & Internal Endpoints
+- `POST /api/agent/chat` — Send chat message, run LangGraph, return `{ reply, actions, trace }`
+- `GET /api/agent/chat/history` — Fetch recent chat messages
+- `GET /api/agent/actions?status=pending` — List proposed agent actions
+- `POST /api/agent/actions/:id/confirm` — Validate & apply a pending action in a DB transaction
+- `POST /api/agent/actions/confirm-all` — Apply a batch of pending actions in a DB transaction
+- `POST /api/agent/actions/:id/reject` — Reject a pending action
+- `POST /internal/agent-actions` & `GET /internal/{tasks,goals,habits,dashboard}` — Internal-token-only routes for the Python agents
+
 ## Database setup
 
 1. **Start PostgreSQL with pgvector**:

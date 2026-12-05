@@ -111,3 +111,4 @@ def make_read_tools(internal_token: str):
         return json.dumps(compact)
 
     return [get_tasks, get_goals, get_habits, get_today_summary]
+

@@ -12,6 +12,8 @@ import dashboardRoutes from './src/routes/dashboardRoutes.js';
 import analyticsRoutes from './src/routes/analyticsRoutes.js';
 import noteRoutes from './src/routes/noteRoutes.js';
 import memoryRoutes from './src/routes/memoryRoutes.js';
+import agentRoutes from './src/routes/agentRoutes.js';
+import internalRoutes from './src/routes/internalRoutes.js';
 
 dotenv.config();
 
@@ -49,6 +51,8 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/memories', memoryRoutes);
+app.use('/api/agent', agentRoutes);
+app.use('/internal', internalRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });

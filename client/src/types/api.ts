@@ -144,3 +144,32 @@ export interface ApiMemory {
   created_at: string;
   updated_at: string;
 }
+
+export type AgentActionStatus = 'pending' | 'confirmed' | 'rejected' | 'applied';
+
+export interface ApiAgentAction {
+  id: string;
+  user_id: string;
+  agent_name: string;
+  action_type: 'create_task' | 'update_task' | 'reschedule_tasks' | 'delete_task';
+  summary: string | null;
+  conversation_id: string | null;
+  payload: Record<string, unknown>;
+  status: AgentActionStatus;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface ApiChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+}
+
+export interface AgentChatResponse {
+  reply: string;
+  actions: ApiAgentAction[];
+  trace: string[];
+  conversation_id: string;
+}
