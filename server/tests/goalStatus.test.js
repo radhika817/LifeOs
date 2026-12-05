@@ -54,3 +54,4 @@ test('computes at_risk from currentProgress when there are no milestones', () =>
 
   assert.deepEqual(result, { progress: 25, status: 'at_risk' });
 });
+

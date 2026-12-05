@@ -53,3 +53,4 @@ export function computeGoalProgressAndStatus({
 
   return { progress, status: 'active' };
 }
+
