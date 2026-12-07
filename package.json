@@ -4,18 +4,21 @@
   "private": true,
   "description": "LifeOS — Personal AI Operating System monorepo",
   "scripts": {
-    "dev": "concurrently -n client,server,ai -c cyan,magenta,yellow \"npm run dev --prefix client\" \"npm run dev --prefix server\" \"npm run dev:ai\"",
+    "dev": "concurrently -n client,server,ai,worker -c cyan,magenta,yellow,green \"npm run dev --prefix client\" \"npm run dev --prefix server\" \"npm run dev:ai\" \"npm run dev:worker\"",
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server",
     "dev:ai": "cd ai-service && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:worker": "npm run dev:worker --prefix server",
     "build": "npm run build --prefix client",
     "migrate": "npm run migrate --prefix server",
     "seed": "npm run seed --prefix server",
     "embed:backfill": "npm run embed:backfill --prefix server",
+    "test:all": "npm test --prefix server && (cd ai-service && .venv/bin/python -m unittest discover -s tests -v) && npx playwright test",
     "install:all": "npm install && npm install --prefix client && npm install --prefix server"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "concurrently": "^9.1.2"
   }
 }
-
