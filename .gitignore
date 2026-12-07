@@ -6,4 +6,6 @@ dist/
 ai-service/.venv/
 __pycache__/
 *.pyc
+test-results/
+playwright-report/
 
