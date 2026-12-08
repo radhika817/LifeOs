@@ -1,0 +1,121 @@
+databases:
+  - name: lifeos-db
+    databaseName: lifeos
+    user: lifeos
+    plan: free
+
+services:
+  - type: keyvalue
+    name: lifeos-redis
+    plan: free
+    ipAllowList: []
+
+  - type: web
+    name: lifeos-ai
+    runtime: python
+    rootDir: ai-service
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIM
+        value: "1536"
+      - key: LLM_MODEL
+        value: gemini-2.5-flash
+      - key: AI_SERVICE_SECRET
+        generateValue: true
+      - key: NODE_API_URL
+        fromService:
+          type: web
+          name: lifeos-api
+          property: url
+      - key: WORKING_HOURS_START
+        value: "09:00"
+      - key: WORKING_HOURS_END
+        value: "21:00"
+
+  - type: web
+    name: lifeos-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci --omit=dev
+    preDeployCommand: npm run migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lifeos-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: lifeos-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTERNAL_JWT_SECRET
+        generateValue: true
+      - key: AI_SERVICE_SECRET
+        fromService:
+          type: web
+          name: lifeos-ai
+          envVarKey: AI_SERVICE_SECRET
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: lifeos-ai
+          property: url
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: AGENT_DAILY_CAP
+        value: "50"
+
+  - type: worker
+    name: lifeos-worker
+    runtime: node
+    rootDir: server
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lifeos-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: lifeos-redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: lifeos-api
+          envVarKey: JWT_SECRET
+      - key: INTERNAL_JWT_SECRET
+        fromService:
+          type: web
+          name: lifeos-api
+          envVarKey: INTERNAL_JWT_SECRET
+      - key: AI_SERVICE_SECRET
+        fromService:
+          type: web
+          name: lifeos-ai
+          envVarKey: AI_SERVICE_SECRET
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: lifeos-ai
+          property: url
+
