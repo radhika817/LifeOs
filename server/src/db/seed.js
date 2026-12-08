@@ -8,6 +8,9 @@ function formatDateOffset(daysOffset) {
 }
 
 async function seed() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Demo seed script is disabled in production (NODE_ENV=production).');
+  }
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
