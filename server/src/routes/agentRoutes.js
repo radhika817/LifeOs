@@ -9,13 +9,14 @@ import {
   postRejectAction,
 } from '../controllers/agentController.js';
 import { requireAuth } from '../middleware/auth.js';
+import { agentLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
 router.use(requireAuth);
 
 router.get('/briefing', getAgentBriefing);
-router.post('/chat', postAgentChat);
+router.post('/chat', agentLimiter, postAgentChat);
 router.get('/chat/history', getAgentChatHistory);
 router.get('/actions', getAgentActions);
 router.post('/actions/confirm-all', postConfirmAllActions);
