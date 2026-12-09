@@ -19,10 +19,11 @@ export async function getDashboardSummary(userId) {
   const todayStr = getDateStr(0);
   const tomorrowStr = getDateStr(1);
 
-  const [tasksRes, allGoals, habits, completedWeekRes] = await Promise.all([
+  const [tasksRes, allGoals, habits, completedWeekRes, scheduledRes, notesCountRes, pendingActRes] = await Promise.all([
     query(
       `SELECT id, user_id, title, notes, category,
               to_char(due_date, 'YYYY-MM-DD') AS due_date,
+              scheduled_start, scheduled_end,
               priority, status, goal_id, completed_at, created_at, updated_at
        FROM tasks
        WHERE user_id = $1 AND due_date IN ($2::date, $3::date)
@@ -35,6 +36,20 @@ export async function getDashboardSummary(userId) {
       `SELECT COUNT(*)::int AS completed_count
        FROM tasks
        WHERE user_id = $1 AND status = 'done'`,
+      [userId]
+    ),
+    query(
+      `SELECT id, title, category, to_char(due_date, 'YYYY-MM-DD') AS due_date,
+              scheduled_start, scheduled_end, status
+       FROM tasks
+       WHERE user_id = $1 AND scheduled_start IS NOT NULL
+       ORDER BY scheduled_start ASC
+       LIMIT 30`,
+      [userId]
+    ),
+    query(`SELECT COUNT(*)::int AS count FROM notes WHERE user_id = $1`, [userId]),
+    query(
+      `SELECT COUNT(*)::int AS count FROM agent_actions WHERE user_id = $1 AND status = 'pending'`,
       [userId]
     ),
   ]);
@@ -88,6 +103,9 @@ export async function getDashboardSummary(userId) {
   return {
     todayTasks,
     tomorrowTasks,
+    scheduledTasks: scheduledRes.rows,
+    notesCount: notesCountRes.rows[0]?.count ?? 0,
+    pendingActionsCount: pendingActRes.rows[0]?.count ?? 0,
     goals: topGoals,
     goalStats: [
       { id: 'gs1', label: 'Total Objectives', value: totalObjectives, tone: 'blue' },
