@@ -444,6 +444,20 @@ export async function rejectAction(userId, actionId) {
 }
 
 export async function runAgentChat(userId, message) {
+  const dailyCap = Number(process.env.AGENT_DAILY_CAP) || 50;
+  const { rows: countRows } = await query(
+    `SELECT COUNT(*)::int AS count
+     FROM chat_messages
+     WHERE user_id = $1 AND role = 'user' AND created_at >= CURRENT_DATE`,
+    [userId]
+  );
+  if ((countRows[0]?.count ?? 0) >= dailyCap) {
+    throw new AppError(
+      `Daily AI assistant limit (${dailyCap} messages) reached. Please try again tomorrow.`,
+      429
+    );
+  }
+
   await query(
     `INSERT INTO chat_messages (user_id, role, content) VALUES ($1, 'user', $2)`,
     [userId, message]
