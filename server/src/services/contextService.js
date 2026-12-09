@@ -67,3 +67,4 @@ export async function retrieveCombinedContext(userId, searchQuery) {
     results: combined,
   };
 }
+
