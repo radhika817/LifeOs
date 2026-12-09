@@ -14,20 +14,42 @@ import noteRoutes from './src/routes/noteRoutes.js';
 import memoryRoutes from './src/routes/memoryRoutes.js';
 import agentRoutes from './src/routes/agentRoutes.js';
 import internalRoutes from './src/routes/internalRoutes.js';
+import notificationRoutes from './src/routes/notificationRoutes.js';
+import settingsRoutes from './src/routes/settingsRoutes.js';
+import jobsRoutes from './src/routes/jobsRoutes.js';
 
 dotenv.config();
 
+const jwtSecret = process.env.JWT_SECRET || '';
+if (!jwtSecret || (process.env.NODE_ENV === 'production' && jwtSecret.length < 32)) {
+  console.error('FATAL: JWT_SECRET must be set (and at least 32 characters in production).');
+  process.exit(1);
+}
+
+const clientOrigin = process.env.CLIENT_ORIGIN || process.env.CLIENT_URL || 'http://localhost:5173';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        connectSrc: ["'self'", clientOrigin],
+        imgSrc: ["'self'", 'data:'],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+      },
+    },
+  })
+);
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: clientOrigin,
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
@@ -53,6 +75,9 @@ app.use('/api/notes', noteRoutes);
 app.use('/api/memories', memoryRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/internal', internalRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/jobs', jobsRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });
