@@ -10,7 +10,7 @@ const variantClasses = {
   primary:
     'bg-gradient-to-r from-accent-blue to-accent-purple text-white shadow-glow hover:opacity-95 active:scale-[0.99]',
   ghost:
-    'bg-white/[0.04] text-slate-200 border border-white/[0.08] hover:bg-white/[0.08] hover:text-white',
+    'bg-surface-elevated text-ink border border-border-subtle hover:border-border-strong hover:bg-hovertint',
 };
 
 const sizeClasses = {
@@ -37,4 +37,3 @@ export function Button({
     </button>
   );
 }
-
