@@ -1,23 +1,36 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: 'class',
+  darkMode: ['class', '[data-theme="dark"]'],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        canvas: '#050B18',
-        surface: '#0D1526',
-        'surface-elevated': '#121D33',
+        canvas: 'var(--bg)',
+        surface: 'var(--surface)',
+        'surface-elevated': 'var(--surface-2)',
+        ink: 'var(--text)',
+        'ink-muted': 'var(--text-muted)',
+        hovertint: 'var(--hover-tint)',
+        today: {
+          bg: 'var(--today-bg)',
+          row: 'var(--today-row)',
+          text: 'var(--today-text)',
+        },
         border: {
-          subtle: 'rgba(255, 255, 255, 0.08)',
-          strong: 'rgba(255, 255, 255, 0.14)',
+          subtle: 'var(--border)',
+          strong: 'var(--border-strong)',
         },
         accent: {
-          blue: '#3B82F6',
-          purple: '#8B5CF6',
-          teal: '#2DD4BF',
-          coral: '#E8907F',
-          mint: '#6EE7B7',
+          blue: 'var(--accent-blue)',
+          purple: 'var(--accent-purple)',
+          teal: 'var(--accent-teal)',
+          coral: 'var(--accent-coral)',
+          mint: 'var(--accent-mint)',
+        },
+        status: {
+          success: 'var(--success)',
+          warning: 'var(--warning)',
+          danger: 'var(--danger)',
         },
       },
       fontFamily: {
@@ -28,11 +41,10 @@ export default {
         '2xl': '1rem',
       },
       boxShadow: {
-        glow: '0 0 24px -4px rgba(59, 130, 246, 0.25)',
-        card: '0 8px 32px rgba(2, 6, 23, 0.45)',
+        glow: 'var(--glow)',
+        card: 'var(--card-shadow)',
       },
     },
   },
   plugins: [],
 };
-
