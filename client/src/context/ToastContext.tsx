@@ -67,13 +67,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             >
               <div className="flex items-center gap-2.5">
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="text-slate-100">{toast.message}</span>
+                <span className="text-ink">{toast.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded-lg p-1 text-slate-400 hover:bg-white/[0.08] hover:text-white"
+                className="rounded-lg p-1 text-ink-muted hover:bg-hovertint hover:text-ink"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
