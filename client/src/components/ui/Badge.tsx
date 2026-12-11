@@ -8,12 +8,12 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  blue: 'bg-accent-blue/15 text-accent-blue border-accent-blue/25',
-  purple: 'bg-accent-purple/15 text-accent-purple border-accent-purple/25',
-  teal: 'bg-accent-teal/15 text-accent-teal border-accent-teal/25',
+  blue: 'bg-accent-blue/15 text-accent-blue border-accent-blue/30',
+  purple: 'bg-accent-purple/15 text-accent-purple border-accent-purple/30',
+  teal: 'bg-accent-teal/15 text-accent-teal border-accent-teal/30',
   coral: 'bg-accent-coral/15 text-accent-coral border-accent-coral/30',
-  mint: 'bg-accent-mint/15 text-accent-mint border-accent-mint/25',
-  neutral: 'bg-white/[0.06] text-slate-300 border-white/[0.08]',
+  mint: 'bg-accent-mint/15 text-accent-mint border-accent-mint/30',
+  neutral: 'bg-surface-elevated text-ink-muted border-border-subtle',
 };
 
 export function Badge({
@@ -31,4 +31,3 @@ export function Badge({
     </span>
   );
 }
-
