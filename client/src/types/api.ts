@@ -147,11 +147,25 @@ export interface ApiMemory {
 
 export type AgentActionStatus = 'pending' | 'confirmed' | 'rejected' | 'applied';
 
+export interface TraceStep {
+  node: string;
+  duration_ms: number;
+  status: 'ok' | 'error' | 'skipped';
+}
+
 export interface ApiAgentAction {
   id: string;
   user_id: string;
   agent_name: string;
-  action_type: 'create_task' | 'update_task' | 'reschedule_tasks' | 'delete_task';
+  action_type:
+    | 'create_task'
+    | 'update_task'
+    | 'reschedule_tasks'
+    | 'delete_task'
+    | 'create_goal'
+    | 'add_milestones'
+    | 'update_goal'
+    | 'save_memory';
   summary: string | null;
   conversation_id: string | null;
   payload: Record<string, unknown>;
@@ -170,6 +184,61 @@ export interface ApiChatMessage {
 export interface AgentChatResponse {
   reply: string;
   actions: ApiAgentAction[];
-  trace: string[];
+  trace: TraceStep[];
+  structured_review?: { summary: string } | null;
   conversation_id: string;
+}
+
+export interface BriefingResponse {
+  date: string;
+  bullets: { id: string; text: string; tone: string }[];
+  actions: ApiAgentAction[];
+  trace: TraceStep[];
+  source: 'ai' | 'fallback';
+}
+
+export type NotificationType =
+  | 'briefing'
+  | 'reminder'
+  | 'carry_over'
+  | 'weekly_review'
+  | 'system';
+
+export interface ApiNotification {
+  id: string;
+  user_id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  link: string | null;
+  read_at: string | null;
+  dedupe_key: string;
+  created_at: string;
+}
+
+export interface UserSettings {
+  id: string;
+  user_id: string;
+  timezone: string;
+  working_hours_start: string;
+  working_hours_end: string;
+  briefing_enabled: boolean;
+  briefing_time: string;
+  weekly_review_enabled: boolean;
+  weekly_review_day:
+    | 'Sunday'
+    | 'Monday'
+    | 'Tuesday'
+    | 'Wednesday'
+    | 'Thursday'
+    | 'Friday'
+    | 'Saturday';
+  weekly_review_time: string;
+  reminders_enabled: boolean;
+  reminder_lead_minutes: number;
+  carry_over_enabled: boolean;
+  quiet_hours_start: string | null;
+  quiet_hours_end: string | null;
+  ai_use_notes_context: boolean;
+  theme?: 'light' | 'dark' | 'system';
 }
