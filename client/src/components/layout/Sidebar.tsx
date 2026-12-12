@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, Sparkles, X } from 'lucide-react';
 import { NAV_ITEMS } from '../../config/navigation';
 import { useAuth } from '../../context/AuthContext';
-import { IconButton } from '../ui';
+import { IconButton, ThemeSwitcher } from '../ui';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -33,7 +33,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   return (
-    <div className="flex h-full flex-col justify-between bg-surface px-4 py-5">
+    <div className="theme-transition flex h-full flex-col justify-between bg-surface px-4 py-5">
       <div>
         {/* Brand Logo */}
         <div className="mb-8 flex items-center justify-between px-2">
@@ -42,10 +42,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               <Sparkles className="h-5 w-5 text-white" />
             </div>
             <div>
-              <span className="font-display text-lg font-bold tracking-tight text-white">
+              <span className="font-display text-lg font-bold tracking-tight text-ink">
                 LifeOS
               </span>
-              <span className="block text-[11px] font-medium text-slate-400">
+              <span className="block text-[11px] font-medium text-ink-muted">
                 Personal AI OS
               </span>
             </div>
@@ -56,7 +56,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               type="button"
               onClick={onNavigate}
               aria-label="Close navigation menu"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-white lg:hidden"
+              className="rounded-lg p-1.5 text-ink-muted hover:bg-hovertint hover:text-ink lg:hidden"
             >
               <X className="h-5 w-5" />
             </button>
@@ -76,8 +76,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 className={({ isActive }) =>
                   `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
                     isActive
-                      ? 'bg-gradient-to-r from-accent-blue/20 to-accent-purple/10 text-white border border-accent-blue/30 shadow-sm'
-                      : 'text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-100'
+                      ? 'bg-gradient-to-r from-accent-blue/15 to-accent-purple/10 text-ink border border-accent-blue/30 shadow-sm'
+                      : 'text-ink-muted border border-transparent hover:bg-hovertint hover:text-ink'
                   }`
                 }
               >
@@ -87,7 +87,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       className={`h-4 w-4 shrink-0 transition-colors ${
                         isActive
                           ? 'text-accent-blue'
-                          : 'text-slate-400 group-hover:text-slate-200'
+                          : 'text-ink-muted group-hover:text-ink'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -99,15 +99,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </nav>
       </div>
 
-      {/* User Profile Block */}
-      <div className="mt-6 border-t border-white/[0.08] pt-4">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
+      {/* Theme Switcher + User Profile Block */}
+      <div className="mt-6 space-y-3 border-t border-border-subtle pt-4">
+        <ThemeSwitcher />
+
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-purple to-accent-coral text-xs font-semibold text-white">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-sm font-semibold text-ink">
                 {displayName}
               </p>
               <p className="truncate text-xs text-accent-teal">{displayPlan}</p>
@@ -117,7 +119,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <IconButton
             label="Log out"
             onClick={handleLogout}
-            className="h-8 w-8 shrink-0 border-0 bg-transparent text-slate-400 hover:bg-white/[0.08] hover:text-accent-coral"
+            className="h-8 w-8 shrink-0 border-0 bg-transparent text-ink-muted hover:bg-hovertint hover:text-accent-coral"
           >
             <LogOut className="h-4 w-4" />
           </IconButton>
@@ -130,12 +132,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-white/[0.08]">
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-border-subtle">
         <SidebarContent />
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -143,7 +143,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] border-r border-white/[0.08]">
+          <aside className="relative z-10 w-64 max-w-[80vw] border-r border-border-subtle">
             <SidebarContent onNavigate={onCloseMobile} />
           </aside>
         </div>
