@@ -34,7 +34,7 @@ export function ProgressBar({
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={max}
-      className={`w-full overflow-hidden rounded-full bg-white/[0.06] ${sizeClasses[size]} ${className}`}
+      className={`w-full overflow-hidden rounded-full bg-surface-elevated ${sizeClasses[size]} ${className}`}
       {...props}
     >
       <div
@@ -44,4 +44,3 @@ export function ProgressBar({
     </div>
   );
 }
-
