@@ -17,11 +17,10 @@ export function IconButton({
       type={type}
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white focus:outline-none focus:ring-2 focus:ring-accent-blue/50 ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface-elevated text-ink-muted transition-colors hover:border-border-strong hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent-blue/50 ${className}`}
       {...props}
     >
       {children}
     </button>
   );
 }
-
