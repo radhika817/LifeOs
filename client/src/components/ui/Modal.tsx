@@ -92,10 +92,10 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative z-10 flex h-full w-full flex-col bg-surface border border-white/[0.08] shadow-card sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${maxWidthClass}`}
+        className={`relative z-10 flex h-full w-full flex-col bg-surface border border-border-subtle shadow-card sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${maxWidthClass}`}
       >
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-          <h2 id={titleId} className="font-display text-lg font-semibold text-white">
+        <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+          <h2 id={titleId} className="font-display text-lg font-semibold text-ink">
             {title}
           </h2>
           <IconButton label="Close modal" onClick={onClose}>
