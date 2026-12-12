@@ -20,10 +20,14 @@ export function Card({
   padding = 'md',
   ...props
 }: CardProps) {
+  const hasCustomBg = /\bbg-(?!gradient)/.test(className);
+
   return (
     <div
-      className={`bg-surface border border-white/[0.08] rounded-2xl shadow-card ${
-        interactive ? 'transition-colors duration-200 hover:border-white/[0.16]' : ''
+      className={`theme-transition ${
+        hasCustomBg ? '' : 'bg-surface'
+      } border border-border-subtle rounded-2xl shadow-card ${
+        interactive ? 'transition-colors duration-200 hover:border-border-strong' : ''
       } ${paddingMap[padding]} ${className}`}
       {...props}
     >
@@ -31,4 +35,3 @@ export function Card({
     </div>
   );
 }
-
