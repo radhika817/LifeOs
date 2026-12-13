@@ -28,8 +28,8 @@ function renderSimpleMarkdown(text: string): string {
       if (line.startsWith('### ')) return `<h3 class="text-sm font-bold text-white mt-2">${escapeHtml(line.slice(4))}</h3>`;
       if (line.startsWith('## ')) return `<h2 class="text-base font-bold text-white mt-2">${escapeHtml(line.slice(3))}</h2>`;
       if (line.startsWith('# ')) return `<h1 class="text-lg font-bold text-white mt-2">${escapeHtml(line.slice(2))}</h1>`;
-      if (line.startsWith('- ')) return `<li class="ml-4 list-disc text-slate-300">${escapeHtml(line.slice(2))}</li>`;
-      return `<p class="text-slate-300 leading-relaxed">${escapeHtml(line) || '&nbsp;'}</p>`;
+      if (line.startsWith('- ')) return `<li class="ml-4 list-disc text-ink-muted">${escapeHtml(line.slice(2))}</li>`;
+      return `<p class="text-ink-muted leading-relaxed">${escapeHtml(line) || '&nbsp;'}</p>`;
     })
     .join('');
 }
@@ -151,7 +151,7 @@ export function NoteEditorModal({
             <button
               type="button"
               onClick={() => setPreview((p) => !p)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/[0.08]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink hover:bg-hovertint"
             >
               {preview ? <FileEdit className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
               {preview ? 'Edit' : 'Preview'}
@@ -164,7 +164,7 @@ export function NoteEditorModal({
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
                 pinned
                   ? 'border-accent-coral/40 bg-accent-coral/15 text-accent-coral'
-                  : 'border-white/[0.08] bg-white/[0.04] text-slate-300 hover:text-white'
+                  : 'border-border-subtle bg-surface-elevated text-ink-muted hover:text-ink'
               }`}
             >
               <Pin className="h-3.5 w-3.5" />
@@ -173,7 +173,7 @@ export function NoteEditorModal({
           </div>
 
           {draftStatus !== 'idle' && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+            <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
               {draftStatus === 'saved' && <Check className="h-3 w-3 text-accent-mint" />}
               {draftStatus === 'saving' ? 'Saving draft...' : 'Saved'}
             </span>
@@ -187,7 +187,7 @@ export function NoteEditorModal({
         )}
 
         <div>
-          <label htmlFor="note-title" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="note-title" className="block text-xs font-medium text-ink-muted">
             Title
           </label>
           <input
@@ -199,17 +199,17 @@ export function NoteEditorModal({
               setError(null);
             }}
             placeholder="Note title..."
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+            className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
           />
         </div>
 
         <div>
-          <label htmlFor="note-content" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="note-content" className="block text-xs font-medium text-ink-muted">
             Content
           </label>
           {preview ? (
             <div
-              className="mt-1.5 min-h-[180px] rounded-xl border border-white/[0.08] bg-canvas/60 p-3.5 text-sm"
+              className="mt-1.5 min-h-[180px] rounded-xl border border-border-subtle bg-surface-elevated p-3.5 text-sm"
               dangerouslySetInnerHTML={{ __html: renderSimpleMarkdown(content) }}
             />
           ) : (
@@ -219,14 +219,14 @@ export function NoteEditorModal({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Write your thoughts, summaries, or markdown notes..."
-              className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+              className="mt-1.5 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
             />
           )}
         </div>
 
         {/* Tags */}
         <div>
-          <label htmlFor="note-tag-input" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="note-tag-input" className="block text-xs font-medium text-ink-muted">
             Tags
           </label>
           <div className="mt-1.5 flex gap-2">
@@ -237,7 +237,7 @@ export function NoteEditorModal({
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKeyDown}
               placeholder="Add tag and press Enter..."
-              className="h-9 flex-1 rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none"
+              className="h-9 flex-1 rounded-xl border border-border-subtle bg-surface-elevated px-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none"
             />
             <Button variant="ghost" size="sm" onClick={addTag}>
               <Plus className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ export function NoteEditorModal({
                     type="button"
                     aria-label={`Remove tag ${tag}`}
                     onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}
-                    className="hover:text-white"
+                    className="hover:text-ink"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -270,7 +270,7 @@ export function NoteEditorModal({
         {/* Footer Actions */}
         {confirmDelete && initialNote && onDelete ? (
           <div className="rounded-xl border border-accent-coral/35 bg-accent-coral/10 p-3.5">
-            <p className="text-xs text-slate-200">
+            <p className="text-xs text-ink">
               Delete &ldquo;{initialNote.title}&rdquo;? This cannot be undone.
             </p>
             <div className="mt-3 flex justify-end gap-2">
