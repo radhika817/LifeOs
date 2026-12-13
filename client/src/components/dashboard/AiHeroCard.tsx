@@ -1,3 +1,5 @@
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Image, Mic, MoreHorizontal, Search, Send, Sparkles } from 'lucide-react';
 import { Card, IconButton } from '../ui';
 import { useAuth } from '../../context/AuthContext';
@@ -17,11 +19,13 @@ const HERO_ACTION_CHIPS: {
   id: string;
   label: string;
   icon: 'search' | 'image' | 'sparkles' | 'more';
+  disabled?: boolean;
+  prompt?: string;
 }[] = [
-  { id: 'c1', label: 'Smart Search', icon: 'search' },
-  { id: 'c2', label: 'Generate Image', icon: 'image' },
-  { id: 'c3', label: 'Brainstorm', icon: 'sparkles' },
-  { id: 'c4', label: 'More', icon: 'more' },
+  { id: 'c1', label: 'Smart Search', icon: 'search', prompt: 'Search my Second Brain for recent notes' },
+  { id: 'c2', label: 'Generate Image', icon: 'image', disabled: true },
+  { id: 'c3', label: 'Brainstorm', icon: 'sparkles', prompt: 'Help me brainstorm ideas for my active goals' },
+  { id: 'c4', label: 'More', icon: 'more', prompt: 'Give me my weekly review' },
 ];
 
 const chipIconMap = {
@@ -62,16 +66,12 @@ function RobotMascotSvg() {
         </radialGradient>
       </defs>
 
-      {/* Ear Pods */}
       <rect x="26" y="58" width="14" height="32" rx="7" fill="#64748B" />
       <rect x="29" y="64" width="6" height="20" rx="3" fill="#3B82F6" />
       <rect x="140" y="58" width="14" height="32" rx="7" fill="#64748B" />
       <rect x="145" y="64" width="6" height="20" rx="3" fill="#3B82F6" />
 
-      {/* Head / Helmet */}
       <rect x="36" y="24" width="108" height="86" rx="40" fill="url(#helmetGrad)" />
-
-      {/* Dark Visor */}
       <rect
         x="48"
         y="40"
@@ -83,7 +83,6 @@ function RobotMascotSvg() {
         strokeWidth="2"
       />
 
-      {/* Glowing Blue Eyes */}
       <circle cx="72" cy="65" r="13" fill="url(#eyeGlow)" opacity="0.7" />
       <circle cx="72" cy="65" r="7.5" fill="#60A5FA" />
       <circle cx="70" cy="63" r="2.5" fill="#E0F2FE" />
@@ -92,7 +91,6 @@ function RobotMascotSvg() {
       <circle cx="108" cy="65" r="7.5" fill="#60A5FA" />
       <circle cx="106" cy="63" r="2.5" fill="#E0F2FE" />
 
-      {/* Small Smile */}
       <path
         d="M82 79C85.5 83.5 94.5 83.5 98 79"
         stroke="#60A5FA"
@@ -100,16 +98,11 @@ function RobotMascotSvg() {
         strokeLinecap="round"
       />
 
-      {/* Neck */}
       <rect x="78" y="108" width="24" height="10" rx="4" fill="#334155" />
-
-      {/* Torso / Shoulders */}
       <path
         d="M48 145C48 126 64 116 90 116C116 116 132 126 132 145V166C132 170 128 174 124 174H56C52 174 48 170 48 166V145Z"
         fill="url(#bodyGrad)"
       />
-
-      {/* Blue Chest Emblem */}
       <circle cx="90" cy="145" r="14" fill="#0F172A" stroke="#3B82F6" strokeWidth="2.5" />
       <circle cx="90" cy="145" r="9" fill="#1D4ED8" opacity="0.55" />
       <path
@@ -132,43 +125,52 @@ const bubblePositionClasses: Record<
 
 export function AiHeroCard() {
   const { user } = useAuth();
-  const firstName = user?.name?.split(' ')[0] ?? 'there';
+  const navigate = useNavigate();
+  const [prompt, setPrompt] = useState('');
+  const firstName = user?.name?.split(' ')[0] ?? 'Jessica';
+
+  function sendToAssistant(text: string) {
+    const clean = text.trim();
+    if (!clean) return;
+    navigate(`/ai-assistant?prompt=${encodeURIComponent(clean)}`);
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    sendToAssistant(prompt);
+  }
 
   return (
     <Card
       padding="lg"
-      className="relative overflow-hidden border-white/[0.08] bg-gradient-to-b from-surface via-surface to-[#081022]"
+      className="relative overflow-hidden border-border-subtle bg-gradient-to-b from-surface via-surface to-surface-elevated"
     >
-      {/* Ambient background glow */}
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-blue/15 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-blue/15 blur-3xl motion-reduce:transition-none"
         aria-hidden="true"
       />
 
-      {/* Greeting */}
       <div className="relative z-10">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           Hello, <span className="text-accent-blue">{firstName}!</span> 👋
         </h1>
-        <p className="mt-1 font-display text-lg font-medium text-slate-200 sm:text-xl">
+        <p className="mt-1 font-display text-lg font-medium text-ink-muted sm:text-xl">
           How can I help you today?
         </p>
       </div>
 
-      {/* Mascot + Floating Suggestion Bubbles */}
       <div className="relative z-10 my-6 flex min-h-[250px] flex-col items-center justify-center gap-4 sm:my-4 sm:min-h-[270px]">
-        {/* Soft glowing blue ring */}
-        <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-accent-blue/35 bg-gradient-to-b from-accent-blue/[0.12] to-transparent shadow-[0_0_50px_-6px_rgba(59,130,246,0.45)] sm:h-56 sm:w-56">
+        <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-accent-blue/35 bg-gradient-to-b from-accent-blue/[0.12] to-transparent shadow-glow sm:h-56 sm:w-56">
           <RobotMascotSvg />
         </div>
 
-        {/* Floating bubbles on sm+, 2x2 grid on mobile */}
         <div className="grid w-full grid-cols-1 gap-2 sm:pointer-events-none sm:absolute sm:inset-0 sm:block">
           {HERO_SUGGESTIONS.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`pointer-events-auto rounded-2xl border border-white/[0.09] bg-[#101B33]/90 px-3.5 py-2.5 text-left text-xs leading-snug text-slate-200 shadow-card backdrop-blur-md transition-all hover:border-accent-blue/45 hover:bg-[#152342] hover:text-white sm:absolute sm:max-w-[185px] ${
+              onClick={() => sendToAssistant(item.text)}
+              className={`pointer-events-auto rounded-2xl border border-border-subtle bg-surface/95 px-3.5 py-2.5 text-left text-xs leading-snug text-ink shadow-card backdrop-blur-md transition-all hover:border-accent-blue/45 hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-accent-blue/50 sm:absolute sm:max-w-[185px] ${
                 bubblePositionClasses[item.position]
               }`}
             >
@@ -178,44 +180,68 @@ export function AiHeroCard() {
         </div>
       </div>
 
-      {/* Chat Input */}
-      <div className="relative z-10 flex items-center gap-2.5">
+      <form onSubmit={handleSubmit} className="relative z-10 flex items-center gap-2.5">
         <IconButton
-          label="Voice input"
-          className="h-11 w-11 shrink-0 rounded-full border-white/[0.08] bg-white/[0.04]"
+          label="Voice input (visual only)"
+          className="h-11 w-11 shrink-0 rounded-full"
         >
-          <Mic className="h-4 w-4 text-slate-300" />
+          <Mic className="h-4 w-4 text-ink-muted" />
         </IconButton>
 
-        <div className="flex flex-1 items-center gap-2 rounded-full border border-white/[0.1] bg-canvas/75 px-4 py-1.5 focus-within:border-accent-blue/50 focus-within:ring-2 focus-within:ring-accent-blue/20">
+        <div className="flex flex-1 items-center gap-2 rounded-full border border-border-subtle bg-surface-elevated px-4 py-1.5 focus-within:border-accent-blue/50 focus-within:ring-2 focus-within:ring-accent-blue/20">
           <input
             type="text"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
             placeholder="Type your message here..."
             aria-label="Ask LifeOS anything"
-            className="h-8 w-full bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
+            className="h-8 w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </div>
 
         <button
-          type="button"
+          type="submit"
           aria-label="Send message"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-blue text-white shadow-[0_0_20px_rgba(59,130,246,0.55)] transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-accent-blue/50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-blue text-white shadow-glow transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-accent-blue/50"
         >
           <Send className="h-4 w-4" />
         </button>
-      </div>
+      </form>
 
-      {/* Action Chips */}
       <div className="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-2">
         {HERO_ACTION_CHIPS.map((chip) => {
           const Icon = chipIconMap[chip.icon];
+          if (chip.disabled) {
+            return (
+              <div key={chip.id} className="group relative inline-block">
+                <button
+                  type="button"
+                  disabled
+                  title="Coming soon"
+                  aria-label={`${chip.label} (Coming soon)`}
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-elevated/60 px-3 py-1.5 text-xs font-medium text-ink-muted"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {chip.label}
+                </button>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-border-subtle bg-surface-elevated px-2 py-1 text-[10px] text-ink shadow-card group-hover:block"
+                >
+                  Coming soon
+                </span>
+              </div>
+            );
+          }
+
           return (
             <button
               key={chip.id}
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-accent-blue/40 hover:bg-accent-blue/10 hover:text-white"
+              onClick={() => chip.prompt && sendToAssistant(chip.prompt)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent-blue/40 hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent-blue/40"
             >
-              <Icon className="h-3.5 w-3.5 text-slate-400" />
+              <Icon className="h-3.5 w-3.5" />
               {chip.label}
             </button>
           );
@@ -224,4 +250,3 @@ export function AiHeroCard() {
     </Card>
   );
 }
-
