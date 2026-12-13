@@ -133,7 +133,7 @@ export function TaskModal({
     >
       <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-4">
         <div>
-          <label htmlFor="task-title" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="task-title" className="block text-xs font-medium text-ink-muted">
             Title
           </label>
           <input
@@ -141,7 +141,7 @@ export function TaskModal({
             type="text"
             placeholder="e.g. Review system architecture"
             {...register('title')}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+            className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
           />
           {errors.title && (
             <p className="mt-1 text-xs text-accent-coral">{errors.title.message}</p>
@@ -149,7 +149,7 @@ export function TaskModal({
         </div>
 
         <div>
-          <label htmlFor="task-notes" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="task-notes" className="block text-xs font-medium text-ink-muted">
             Notes
           </label>
           <textarea
@@ -157,19 +157,19 @@ export function TaskModal({
             rows={2}
             placeholder="Optional context or links..."
             {...register('notes')}
-            className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+            className="mt-1.5 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="task-category" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="task-category" className="block text-xs font-medium text-ink-muted">
               Category
             </label>
             <select
               id="task-category"
               {...register('category')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             >
               <option value="work">Work</option>
               <option value="health">Health</option>
@@ -180,13 +180,13 @@ export function TaskModal({
           </div>
 
           <div>
-            <label htmlFor="task-priority" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="task-priority" className="block text-xs font-medium text-ink-muted">
               Priority
             </label>
             <select
               id="task-priority"
               {...register('priority')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -198,50 +198,50 @@ export function TaskModal({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="task-due" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="task-due" className="block text-xs font-medium text-ink-muted">
               Due Date
             </label>
             <input
               id="task-due"
               type="date"
               {...register('due_date')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="task-start" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="task-start" className="block text-xs font-medium text-ink-muted">
               Start Time
             </label>
             <input
               id="task-start"
               type="time"
               {...register('start_time')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="task-end" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="task-end" className="block text-xs font-medium text-ink-muted">
               End Time
             </label>
             <input
               id="task-end"
               type="time"
               {...register('end_time')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="task-goal" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="task-goal" className="block text-xs font-medium text-ink-muted">
             Linked Goal (optional)
           </label>
           <select
             id="task-goal"
             {...register('goal_id')}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+            className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
           >
             <option value="">None</option>
             {goals.map((g) => (
