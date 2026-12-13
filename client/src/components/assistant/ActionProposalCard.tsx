@@ -1,4 +1,4 @@
-import { Calendar, Check, CheckCheck, Clock, X } from 'lucide-react';
+import { Brain, Calendar, Check, CheckCheck, Clock, X } from 'lucide-react';
 import { Badge, Button, Card } from '../ui';
 import type { ApiAgentAction } from '../../types/api';
 
@@ -39,12 +39,12 @@ export function ActionProposalCard({
 
   return (
     <Card padding="md" className="mt-3 border-accent-blue/30 bg-surface-elevated/80">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
         <div>
-          <p className="text-xs font-semibold text-white">
+          <p className="text-xs font-semibold text-ink">
             Proposed Schedule Changes ({actions.length})
           </p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-ink-muted">
             Review before applying to your Planner
           </p>
         </div>
@@ -65,7 +65,9 @@ export function ActionProposalCard({
       <ul className="mt-3 space-y-2.5">
         {actions.map((action) => {
           const payload = action.payload || {};
+          const isMemory = action.action_type === 'save_memory';
           const title =
+            (isMemory && typeof payload.content === 'string' && payload.content) ||
             (typeof payload.title === 'string' && payload.title) ||
             action.summary ||
             action.action_type;
@@ -76,15 +78,24 @@ export function ActionProposalCard({
           return (
             <li
               key={action.id}
-              className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:flex-row sm:items-center"
+              className={`flex flex-col justify-between gap-3 rounded-xl border p-3 sm:flex-row sm:items-center ${
+                isMemory
+                  ? 'border-accent-purple/30 bg-accent-purple/[0.08]'
+                  : 'border-border-subtle bg-surface-elevated'
+              }`}
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-white">{title}</span>
-                  <Badge variant="neutral">{action.action_type.replace('_', ' ')}</Badge>
+                  {isMemory && <Brain className="h-3.5 w-3.5 text-accent-purple" />}
+                  <span className="text-xs font-semibold text-ink">
+                    {isMemory ? `Remember this? "${title}"` : title}
+                  </span>
+                  <Badge variant={isMemory ? 'purple' : 'neutral'}>
+                    {action.action_type.replace('_', ' ')}
+                  </Badge>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
                   {dueDate && (
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
