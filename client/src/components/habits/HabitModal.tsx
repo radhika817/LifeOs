@@ -113,7 +113,7 @@ export function HabitModal({
     >
       <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-4">
         <div>
-          <label htmlFor="habit-name" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="habit-name" className="block text-xs font-medium text-ink-muted">
             Habit Name
           </label>
           <input
@@ -121,7 +121,7 @@ export function HabitModal({
             type="text"
             placeholder="e.g. Drink 2L of water"
             {...register('name')}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+            className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
           />
           {errors.name && (
             <p className="mt-1 text-xs text-accent-coral">{errors.name.message}</p>
@@ -130,7 +130,7 @@ export function HabitModal({
 
         {/* Icon Picker Grid */}
         <div>
-          <span className="block text-xs font-medium text-slate-300">Icon</span>
+          <span className="block text-xs font-medium text-ink-muted">Icon</span>
           <div className="mt-1.5 grid grid-cols-6 gap-2">
             {HABIT_ICON_OPTIONS.map((opt) => {
               const Icon = opt.icon;
@@ -144,7 +144,7 @@ export function HabitModal({
                   className={`flex h-10 items-center justify-center rounded-xl border transition-colors ${
                     active
                       ? 'border-accent-teal bg-accent-teal/15 text-accent-teal'
-                      : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:text-white'
+                      : 'border-border-subtle bg-surface-elevated text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -157,13 +157,13 @@ export function HabitModal({
         {/* Frequency */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="habit-freq" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="habit-freq" className="block text-xs font-medium text-ink-muted">
               Frequency
             </label>
             <select
               id="habit-freq"
               {...register('frequencyType')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             >
               <option value="daily">Daily (7x / week)</option>
               <option value="custom">Custom times per week</option>
@@ -172,7 +172,7 @@ export function HabitModal({
 
           {frequencyType === 'custom' && (
             <div>
-              <label htmlFor="habit-target" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="habit-target" className="block text-xs font-medium text-ink-muted">
                 Times per week
               </label>
               <input
@@ -181,33 +181,33 @@ export function HabitModal({
                 min={1}
                 max={7}
                 {...register('target_per_week', { valueAsNumber: true })}
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="habit-reminder" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="habit-reminder" className="block text-xs font-medium text-ink-muted">
               Reminder Time (optional)
             </label>
             <input
               id="habit-reminder"
               type="time"
               {...register('reminder_time')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             />
           </div>
         </div>
 
         {/* Habit Stacking */}
         <div>
-          <label htmlFor="habit-stack" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="habit-stack" className="block text-xs font-medium text-ink-muted">
             Stack after another habit (optional)
           </label>
           <select
             id="habit-stack"
             {...register('stacked_after_habit_id')}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+            className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
           >
             <option value="">None (standalone habit)</option>
             {stackableHabits.map((h) => (
