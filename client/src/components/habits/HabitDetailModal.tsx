@@ -31,18 +31,18 @@ export function HabitDetailModal({
     <Modal open={Boolean(habit)} onClose={onClose} title={habit.name}>
       <div className="space-y-5">
         {/* Top summary */}
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-elevated p-3.5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-teal/15 text-accent-teal">
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs text-slate-400">
-                Frequency: <span className="text-slate-200">{habit.frequency}</span>
+              <p className="text-xs text-ink-muted">
+                Frequency: <span className="text-ink">{habit.frequency}</span>
               </p>
               {habit.reminder_time && (
-                <p className="text-xs text-slate-400">
-                  Reminder: <span className="text-slate-200">{habit.reminder_time}</span>
+                <p className="text-xs text-ink-muted">
+                  Reminder: <span className="text-ink">{habit.reminder_time}</span>
                 </p>
               )}
             </div>
@@ -55,22 +55,22 @@ export function HabitDetailModal({
 
         {/* Streak stats */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+          <div className="rounded-xl border border-border-subtle bg-surface-elevated p-3">
+            <div className="flex items-center gap-1.5 text-xs text-ink-muted">
               <Flame className="h-3.5 w-3.5 text-accent-coral" />
               Current Streak
             </div>
-            <p className="mt-1 font-display text-2xl font-bold text-white">
+            <p className="mt-1 font-display text-2xl font-bold text-ink">
               {habit.currentStreak}d
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+          <div className="rounded-xl border border-border-subtle bg-surface-elevated p-3">
+            <div className="flex items-center gap-1.5 text-xs text-ink-muted">
               <Award className="h-3.5 w-3.5 text-accent-purple" />
               Longest Streak
             </div>
-            <p className="mt-1 font-display text-2xl font-bold text-white">
+            <p className="mt-1 font-display text-2xl font-bold text-ink">
               {habit.longestStreak}d
             </p>
           </div>
@@ -79,10 +79,10 @@ export function HabitDetailModal({
         {/* 30-day calendar heatmap */}
         <div>
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Last 30 Days
             </h3>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-ink-muted">
               {habit.logs30.filter((l) => l.completed).length}/30 days completed
             </span>
           </div>
@@ -99,7 +99,7 @@ export function HabitDetailModal({
                 className={`h-6 rounded-md border transition-colors ${
                   day.completed
                     ? 'border-accent-mint/40 bg-accent-mint/75'
-                    : 'border-white/[0.06] bg-white/[0.04]'
+                    : 'border-border-subtle bg-surface-elevated'
                 }`}
               />
             ))}
@@ -109,7 +109,7 @@ export function HabitDetailModal({
         {/* Actions */}
         {confirmDelete ? (
           <div className="rounded-xl border border-accent-coral/35 bg-accent-coral/10 p-3.5">
-            <p className="text-xs text-slate-200">
+            <p className="text-xs text-ink">
               Permanently delete &ldquo;{habit.name}&rdquo; and all its logs?
             </p>
             <div className="mt-3 flex justify-end gap-2">
@@ -128,7 +128,7 @@ export function HabitDetailModal({
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-4">
             <div className="flex gap-2">
               <Button
                 variant="ghost"
