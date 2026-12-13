@@ -109,7 +109,7 @@ export function GoalModal({
     >
       <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-4">
         <div>
-          <label htmlFor="goal-title" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="goal-title" className="block text-xs font-medium text-ink-muted">
             Objective Title
           </label>
           <input
@@ -117,7 +117,7 @@ export function GoalModal({
             type="text"
             placeholder="e.g. Launch LifeOS Beta"
             {...register('title')}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+            className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
           />
           {errors.title && (
             <p className="mt-1 text-xs text-accent-coral">{errors.title.message}</p>
@@ -125,7 +125,7 @@ export function GoalModal({
         </div>
 
         <div>
-          <label htmlFor="goal-desc" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="goal-desc" className="block text-xs font-medium text-ink-muted">
             Description
           </label>
           <textarea
@@ -133,13 +133,13 @@ export function GoalModal({
             rows={2}
             placeholder="What does success look like?"
             {...register('description')}
-            className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+            className="mt-1.5 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
           />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="goal-category" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="goal-category" className="block text-xs font-medium text-ink-muted">
               Category
             </label>
             <input
@@ -147,18 +147,18 @@ export function GoalModal({
               type="text"
               placeholder="work, study, health"
               {...register('category')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="goal-priority" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="goal-priority" className="block text-xs font-medium text-ink-muted">
               Priority
             </label>
             <select
               id="goal-priority"
               {...register('priority')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -168,21 +168,21 @@ export function GoalModal({
           </div>
 
           <div>
-            <label htmlFor="goal-due" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="goal-due" className="block text-xs font-medium text-ink-muted">
               Due Date
             </label>
             <input
               id="goal-due"
               type="date"
               {...register('due_date')}
-              className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 focus:border-accent-blue/50 focus:outline-none"
+              className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink focus:border-accent-blue/50 focus:outline-none"
             />
           </div>
         </div>
 
         {/* Inline Milestones Adder */}
         <div>
-          <label htmlFor="goal-milestone-input" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="goal-milestone-input" className="block text-xs font-medium text-ink-muted">
             {isEditing ? 'Add New Milestones' : 'Milestones (Key Results)'}
           </label>
           <div className="mt-1.5 flex gap-2">
@@ -198,7 +198,7 @@ export function GoalModal({
                 }
               }}
               placeholder="Add a milestone..."
-              className="h-9 flex-1 rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none"
+              className="h-9 flex-1 rounded-xl border border-border-subtle bg-surface-elevated px-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none"
             />
             <Button variant="ghost" size="sm" onClick={addInlineMilestone}>
               <Plus className="h-3.5 w-3.5" />
@@ -211,7 +211,7 @@ export function GoalModal({
               {newMilestones.map((m, idx) => (
                 <li
                   key={`${m}-${idx}`}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-200"
+                  className="flex items-center justify-between rounded-xl border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs text-ink"
                 >
                   <span className="truncate">{m}</span>
                   <button
@@ -220,7 +220,7 @@ export function GoalModal({
                     onClick={() =>
                       setNewMilestones((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="text-slate-400 hover:text-accent-coral"
+                    className="text-ink-muted hover:text-accent-coral"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
