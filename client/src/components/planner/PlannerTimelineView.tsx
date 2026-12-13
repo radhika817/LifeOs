@@ -49,17 +49,17 @@ export function PlannerTimelineView({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {/* Timeline 6 AM - 11 PM */}
       <Card padding="lg" className="lg:col-span-2">
-        <h2 className="font-display text-base font-semibold text-white">
+        <h2 className="font-display text-base font-semibold text-ink">
           Day Timeline
         </h2>
 
         <div className="mt-4 space-y-6">
           {TIMELINE_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 {group.label}
               </p>
-              <div className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.06] bg-white/[0.015]">
+              <div className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface-elevated">
                 {group.hours.map((hour) => {
                   const hourTasks = tasksByHour.get(hour) ?? [];
                   return (
@@ -67,7 +67,7 @@ export function PlannerTimelineView({
                       key={hour}
                       className="flex min-h-[44px] items-start gap-3 px-3 py-2"
                     >
-                      <span className="w-14 shrink-0 pt-0.5 text-xs font-medium text-slate-500">
+                      <span className="w-14 shrink-0 pt-0.5 text-xs font-medium text-ink-muted">
                         {formatHour(hour)}
                       </span>
                       <div className="flex-1 space-y-1.5">
@@ -94,7 +94,7 @@ export function PlannerTimelineView({
                                 </span>
                                 <span
                                   className={`truncate text-xs font-medium ${
-                                    done ? 'text-slate-400 line-through' : 'text-white'
+                                    done ? 'text-ink-muted line-through' : 'text-white'
                                   }`}
                                 >
                                   {task.title}
@@ -113,7 +113,7 @@ export function PlannerTimelineView({
                                 <button
                                   type="button"
                                   onClick={() => onEditTask(task)}
-                                  className="text-[11px] text-slate-300 hover:text-white"
+                                  className="text-[11px] text-ink-muted hover:text-ink"
                                 >
                                   Edit
                                 </button>
@@ -134,7 +134,7 @@ export function PlannerTimelineView({
       {/* Unscheduled Side List */}
       <Card padding="lg" className="h-fit">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-base font-semibold text-white">
+          <h2 className="font-display text-base font-semibold text-ink">
             Unscheduled
           </h2>
           <Badge variant="neutral">{unscheduled.length}</Badge>
@@ -142,8 +142,8 @@ export function PlannerTimelineView({
 
         {unscheduled.length === 0 ? (
           <div className="mt-6 flex flex-col items-center py-6 text-center">
-            <CalendarClock className="h-8 w-8 text-slate-500" />
-            <p className="mt-2 text-xs text-slate-400">
+            <CalendarClock className="h-8 w-8 text-ink-muted" />
+            <p className="mt-2 text-xs text-ink-muted">
               All tasks for this day are scheduled.
             </p>
           </div>
@@ -154,7 +154,7 @@ export function PlannerTimelineView({
               return (
                 <li
                   key={task.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2"
                 >
                   <button
                     type="button"
@@ -165,14 +165,14 @@ export function PlannerTimelineView({
                       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                         done
                           ? 'border-accent-teal bg-accent-teal text-canvas'
-                          : 'border-white/30'
+                          : 'border-border-strong'
                       }`}
                     >
                       {done && <Check className="h-2.5 w-2.5 stroke-[3]" />}
                     </span>
                     <span
                       className={`truncate text-xs font-medium ${
-                        done ? 'text-slate-500 line-through' : 'text-slate-200'
+                        done ? 'text-ink-muted line-through' : 'text-ink'
                       }`}
                     >
                       {task.title}
