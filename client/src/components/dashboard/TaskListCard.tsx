@@ -10,11 +10,11 @@ interface TaskListCardProps {
 }
 
 const darkCategoryClasses: Record<string, string> = {
-  Work: 'bg-accent-blue/15 text-accent-blue border-accent-blue/25',
-  Health: 'bg-accent-mint/15 text-accent-mint border-accent-mint/25',
-  Study: 'bg-accent-purple/15 text-accent-purple border-accent-purple/25',
-  Family: 'bg-accent-coral/15 text-accent-coral border-accent-coral/25',
-  Other: 'bg-white/10 text-slate-300 border-white/15',
+  Work: 'bg-accent-blue/15 text-accent-blue border-accent-blue/30',
+  Health: 'bg-accent-mint/15 text-accent-mint border-accent-mint/30',
+  Study: 'bg-accent-purple/15 text-accent-purple border-accent-purple/30',
+  Family: 'bg-accent-coral/15 text-accent-coral border-accent-coral/30',
+  Other: 'bg-surface-elevated text-ink-muted border-border-subtle',
 };
 
 export function TaskListCard({
@@ -31,14 +31,14 @@ export function TaskListCard({
       padding="lg"
       className={
         isToday
-          ? 'border-transparent bg-[#E89B8B] text-[#1A1412]'
-          : 'border-white/[0.08] bg-surface'
+          ? 'border-transparent bg-today-bg text-today-text'
+          : 'border-border-subtle bg-surface'
       }
     >
       <div className="flex items-center justify-between gap-3">
         <h2
           className={`font-display text-lg font-bold ${
-            isToday ? 'text-[#1A1412]' : 'text-white'
+            isToday ? 'text-today-text' : 'text-ink'
           }`}
         >
           {title}
@@ -46,7 +46,7 @@ export function TaskListCard({
 
         <div
           className={`flex items-center gap-1.5 text-xs font-semibold ${
-            isToday ? 'text-[#2B1F1C]' : 'text-slate-300'
+            isToday ? 'text-today-text' : 'text-ink-muted'
           }`}
         >
           <Plus className="h-3.5 w-3.5" />
@@ -64,8 +64,8 @@ export function TaskListCard({
                 isToday
                   ? task.completed
                     ? 'bg-transparent'
-                    : 'bg-white/20 hover:bg-white/30'
-                  : 'bg-white/[0.04] hover:bg-white/[0.07]'
+                    : 'bg-today-row hover:bg-white/40'
+                  : 'bg-surface-elevated hover:bg-hovertint'
               }`}
             >
               <button
@@ -80,11 +80,11 @@ export function TaskListCard({
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-all ${
                     isToday
                       ? task.completed
-                        ? 'border-[#1A1412] bg-[#1A1412] text-[#E89B8B]'
-                        : 'border-[#1A1412]/55 bg-transparent group-hover:border-[#1A1412]'
+                        ? 'border-today-text bg-today-text text-today-bg'
+                        : 'border-today-text/60 bg-transparent group-hover:border-today-text'
                       : task.completed
-                      ? 'border-accent-teal bg-accent-teal text-canvas'
-                      : 'border-white/30 bg-transparent group-hover:border-white/60'
+                      ? 'border-accent-teal bg-accent-teal text-white'
+                      : 'border-border-strong bg-transparent group-hover:border-ink'
                   }`}
                 >
                   {task.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
@@ -94,11 +94,11 @@ export function TaskListCard({
                   className={`truncate text-xs font-medium transition-colors sm:text-sm ${
                     isToday
                       ? task.completed
-                        ? 'text-[#1A1412]/60 line-through'
-                        : 'text-[#1A1412]'
+                        ? 'text-today-text/65 line-through'
+                        : 'text-today-text'
                       : task.completed
-                      ? 'text-slate-500 line-through'
-                      : 'text-slate-200 group-hover:text-white'
+                      ? 'text-ink-muted line-through'
+                      : 'text-ink'
                   }`}
                 >
                   {task.title}
@@ -108,7 +108,7 @@ export function TaskListCard({
               <span
                 className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                   isToday
-                    ? 'border-[#1A1412]/15 bg-white/30 text-[#1A1412]'
+                    ? 'border-today-text/20 bg-white/35 text-today-text'
                     : darkCategoryClasses[task.category] ?? darkCategoryClasses.Other
                 }`}
               >
