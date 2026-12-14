@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { Card } from '../ui';
 import type { ProductivityStat } from '../../data/mock';
 
@@ -9,36 +10,40 @@ interface ProductivityCardProps {
 }
 
 export function ProductivityCard({ score, period, stats }: ProductivityCardProps) {
+  const { resolvedTheme } = useTheme();
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (score / 100) * circumference;
+  const trackStroke =
+    resolvedTheme === 'light' ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.08)';
+  const ringStroke = resolvedTheme === 'light' ? '#2563EB' : '#4F8DF6';
 
   return (
     <Card padding="lg" interactive>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-base font-semibold text-white">
+        <h2 className="font-display text-base font-semibold text-ink">
           Productivity
         </h2>
 
         <button
           type="button"
-          aria-label="Select productivity time range"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+          title="Select productivity time range"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
         >
           {period}
-          <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+          <ChevronDown className="h-3.5 w-3.5" />
         </button>
       </div>
 
       <div className="mt-5 flex items-center gap-6">
         <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
-          <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
+          <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
             <circle
               cx="50"
               cy="50"
               r={radius}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.08)"
+              stroke={trackStroke}
               strokeWidth="9"
             />
             <circle
@@ -46,7 +51,7 @@ export function ProductivityCard({ score, period, stats }: ProductivityCardProps
               cy="50"
               r={radius}
               fill="none"
-              stroke="#4F8DF6"
+              stroke={ringStroke}
               strokeWidth="9"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -54,7 +59,7 @@ export function ProductivityCard({ score, period, stats }: ProductivityCardProps
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-display text-2xl font-bold text-white">
+            <span className="font-display text-2xl font-bold text-ink">
               {score}%
             </span>
           </div>
@@ -63,8 +68,8 @@ export function ProductivityCard({ score, period, stats }: ProductivityCardProps
         <dl className="min-w-0 flex-1 space-y-2.5">
           {stats.map((stat) => (
             <div key={stat.label}>
-              <dt className="text-[11px] text-slate-400">{stat.label}</dt>
-              <dd className="font-display text-sm font-bold text-white">
+              <dt className="text-[11px] text-ink-muted">{stat.label}</dt>
+              <dd className="font-display text-sm font-bold text-ink">
                 {stat.value}
               </dd>
             </div>
