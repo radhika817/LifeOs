@@ -7,6 +7,7 @@ import {
   ResponsiveContainer,
   XAxis,
 } from 'recharts';
+import { useTheme } from '../../context/ThemeContext';
 import { Badge, Card } from '../ui';
 import type { HabitDay } from '../../data/mock';
 
@@ -17,6 +18,13 @@ interface HabitCardProps {
 }
 
 export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
+  const tickColor = isLight ? '#5B6475' : '#94A3B8';
+  const labelColor = isLight ? '#0B1220' : '#CBD5E1';
+  const activeFill = isLight ? '#2563EB' : '#FFFFFF';
+  const hatchFill = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.22)';
+
   return (
     <Card padding="lg" interactive>
       <div className="flex items-start justify-between gap-2">
@@ -24,7 +32,7 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
           <p className="font-display text-4xl font-bold tracking-tight text-accent-mint">
             {successRate}%
           </p>
-          <p className="mt-1 text-xs font-medium text-slate-400">
+          <p className="mt-1 text-xs font-medium text-ink-muted">
             Habit success rate
           </p>
         </div>
@@ -46,13 +54,13 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
                 patternTransform="rotate(45 0 0)"
                 patternUnits="userSpaceOnUse"
               >
-                <rect width="6" height="6" fill="rgba(255,255,255,0.22)" />
+                <rect width="6" height="6" fill={hatchFill} />
                 <line
                   x1="0"
                   y1="0"
                   x2="0"
                   y2="6"
-                  stroke="rgba(255,255,255,0.22)"
+                  stroke={hatchFill}
                   strokeWidth="2"
                 />
               </pattern>
@@ -61,7 +69,7 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
               dataKey="day"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#94A3B8', fontSize: 10 }}
+              tick={{ fill: tickColor, fontSize: 10 }}
               interval={0}
             />
             <Bar dataKey="rate" radius={[8, 8, 4, 4]} barSize={22}>
@@ -69,12 +77,12 @@ export function HabitCard({ successRate, streakDays, weekly }: HabitCardProps) {
                 dataKey="rate"
                 position="top"
                 formatter={(val) => `${val}%`}
-                style={{ fill: '#CBD5E1', fontSize: 10, fontWeight: 500 }}
+                style={{ fill: labelColor, fontSize: 10, fontWeight: 500 }}
               />
               {weekly.map((entry, idx) => (
                 <Cell
                   key={`cell-${idx}`}
-                  fill={entry.active ? '#FFFFFF' : 'url(#habitHatch)'}
+                  fill={entry.active ? activeFill : 'url(#habitHatch)'}
                 />
               ))}
             </Bar>
