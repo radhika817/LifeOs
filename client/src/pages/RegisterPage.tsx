@@ -31,8 +31,8 @@ export function RegisterPage() {
       setError('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
 
@@ -58,15 +58,15 @@ export function RegisterPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-blue to-accent-purple shadow-glow">
             <Sparkles className="h-6 w-6 text-white" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-bold text-white">
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink">
             Create your LifeOS account
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Organize your tasks, goals, habits, and second brain
           </p>
         </div>
 
-        <Card padding="lg" className="border-white/[0.08]">
+        <Card padding="lg" className="border-border-subtle">
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {error && (
               <div
@@ -80,7 +80,7 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="register-name"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Full name
               </label>
@@ -91,14 +91,14 @@ export function RegisterPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Jessica Smith"
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+                className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
               />
             </div>
 
             <div>
               <label
                 htmlFor="register-email"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Email
               </label>
@@ -109,14 +109,14 @@ export function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+                className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
               />
             </div>
 
             <div>
               <label
                 htmlFor="register-password"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Password
               </label>
@@ -126,8 +126,8 @@ export function RegisterPage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+                placeholder="At least 8 characters"
+                className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
               />
             </div>
 
