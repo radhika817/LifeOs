@@ -229,10 +229,10 @@ export function SecondBrainPage() {
       <div className="space-y-4">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
               Second Brain
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-ink-muted">
               Capture notes, links, and ideas — search them in natural language
             </p>
           </div>
@@ -262,7 +262,7 @@ export function SecondBrainPage() {
         {/* Semantic Search + Save Link Row */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           <form onSubmit={handleSearchSubmit} className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input
               ref={searchInputRef}
               type="search"
@@ -273,7 +273,7 @@ export function SecondBrainPage() {
               }}
               placeholder='Ask your second brain... (press "/" to focus)'
               aria-label="Ask your second brain"
-              className="h-12 w-full rounded-2xl border border-white/[0.1] bg-surface pl-11 pr-36 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/60 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+              className="h-12 w-full rounded-2xl border border-border-subtle bg-surface pl-11 pr-36 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/60 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
             />
             <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-2">
               {activeSearch && searchData && (
@@ -302,14 +302,14 @@ export function SecondBrainPage() {
           {/* Save Link Quick Action */}
           <form onSubmit={handleSaveLink} className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
               <input
                 type="url"
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
                 placeholder="Paste URL to save link..."
                 aria-label="Paste URL to save link"
-                className="h-12 w-full rounded-2xl border border-white/[0.08] bg-surface pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-accent-teal/50 focus:outline-none"
+                className="h-12 w-full rounded-2xl border border-border-subtle bg-surface pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-teal/50 focus:outline-none"
               />
             </div>
             <Button
@@ -367,14 +367,14 @@ export function SecondBrainPage() {
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                     active
                       ? 'bg-accent-blue/15 text-white'
-                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                      : 'text-ink-muted hover:bg-surface-elevated hover:text-ink'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <Icon className="h-3.5 w-3.5" />
                     {item.label}
                   </span>
-                  <span className="text-[11px] text-slate-500">{item.count}</span>
+                  <span className="text-[11px] text-ink-muted">{item.count}</span>
                 </button>
               );
             })}
@@ -382,7 +382,7 @@ export function SecondBrainPage() {
 
           {sortedTags.length > 0 && (
             <Card padding="sm">
-              <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Tags
               </p>
               <div className="mt-1 space-y-1">
@@ -397,11 +397,11 @@ export function SecondBrainPage() {
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors ${
                       selectedTag === tag
                         ? 'bg-accent-purple/20 text-accent-purple'
-                        : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                        : 'text-ink-muted hover:bg-surface-elevated hover:text-ink'
                     }`}
                   >
                     <span className="truncate">#{tag}</span>
-                    <span className="text-[11px] text-slate-500">{count}</span>
+                    <span className="text-[11px] text-ink-muted">{count}</span>
                   </button>
                 ))}
               </div>
@@ -419,17 +419,17 @@ export function SecondBrainPage() {
         >
           {notesLoading || searchLoading ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="h-44 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
-              <div className="h-44 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
-              <div className="h-44 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
+              <div className="h-44 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+              <div className="h-44 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+              <div className="h-44 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
             </div>
           ) : displayedNotes.length === 0 ? (
             <Card padding="lg" className="flex flex-col items-center py-14 text-center">
-              <Brain className="h-10 w-10 text-slate-500" />
-              <h2 className="mt-3 font-display text-base font-semibold text-white">
+              <Brain className="h-10 w-10 text-ink-muted" />
+              <h2 className="mt-3 font-display text-base font-semibold text-ink">
                 {activeSearch ? 'No matching notes found' : 'Your Second Brain is empty'}
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-ink-muted">
                 {activeSearch
                   ? 'Try rephrasing your query or clearing filters.'
                   : 'Create a note or paste a URL above to save your first knowledge card.'}
@@ -459,7 +459,7 @@ export function SecondBrainPage() {
                         }}
                         className="text-left focus:outline-none"
                       >
-                        <h3 className="font-display text-base font-semibold text-white hover:text-accent-blue">
+                        <h3 className="font-display text-base font-semibold text-ink hover:text-accent-blue">
                           {note.title}
                         </h3>
                       </button>
@@ -476,7 +476,7 @@ export function SecondBrainPage() {
                         className={`rounded-lg p-1 transition-colors ${
                           note.pinned
                             ? 'text-accent-coral'
-                            : 'text-slate-500 hover:text-slate-200'
+                            : 'text-ink-muted hover:text-ink'
                         }`}
                       >
                         <Pin className="h-3.5 w-3.5" />
@@ -485,19 +485,19 @@ export function SecondBrainPage() {
 
                     {simPct !== null && (
                       <div className="mt-2 flex items-center gap-2">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-elevated">
                           <div
                             className="h-full rounded-full bg-gradient-to-r from-accent-blue to-accent-purple"
                             style={{ width: `${Math.max(8, simPct)}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-mono text-slate-400">
+                        <span className="text-[11px] font-mono text-ink-muted">
                           {simPct}%
                         </span>
                       </div>
                     )}
 
-                    <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-slate-300">
+                    <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-ink-muted">
                       {highlightText(note.content, activeSearch)}
                     </p>
 
@@ -506,7 +506,7 @@ export function SecondBrainPage() {
                         href={note.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-accent-teal hover:border-accent-teal/40"
+                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated px-2.5 py-1 text-[11px] text-accent-teal hover:border-accent-teal/40"
                       >
                         <Globe className="h-3 w-3" />
                         <span>{getDomain(note.source_url)}</span>
@@ -519,13 +519,13 @@ export function SecondBrainPage() {
                         {note.tags.map((t) => (
                           <span
                             key={t}
-                            className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] text-slate-400"
+                            className="rounded-full bg-surface-elevated px-2 py-0.5 text-[10px] text-ink-muted"
                           >
                             #{t}
                           </span>
                         ))}
                       </div>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[10px] text-ink-muted">
                         {new Date(note.updated_at).toLocaleDateString()}
                       </span>
                     </div>
@@ -543,7 +543,7 @@ export function SecondBrainPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Brain className="h-4 w-4 text-accent-purple" />
-                  <h2 className="font-display text-sm font-semibold text-white">
+                  <h2 className="font-display text-sm font-semibold text-ink">
                     Memories
                   </h2>
                 </div>
@@ -563,14 +563,14 @@ export function SecondBrainPage() {
                   onChange={(e) => setMemoryContent(e.target.value)}
                   placeholder="e.g. I study best in the morning..."
                   aria-label="Add a memory"
-                  className="w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-accent-purple/50 focus:outline-none"
+                  className="w-full rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-purple/50 focus:outline-none"
                 />
                 <div className="flex items-center justify-between gap-2">
                   <select
                     value={memoryKind}
                     onChange={(e) => setMemoryKind(e.target.value as MemoryKind)}
                     aria-label="Memory kind"
-                    className="h-8 rounded-lg border border-white/[0.08] bg-canvas/75 px-2 text-xs text-slate-200 focus:outline-none"
+                    className="h-8 rounded-lg border border-border-subtle bg-surface-elevated px-2 text-xs text-ink focus:outline-none"
                   >
                     <option value="fact">Fact</option>
                     <option value="preference">Preference</option>
@@ -590,26 +590,26 @@ export function SecondBrainPage() {
 
               <ul className="space-y-2">
                 {memories.length === 0 ? (
-                  <li className="py-4 text-center text-xs text-slate-500">
+                  <li className="py-4 text-center text-xs text-ink-muted">
                     No memories saved yet.
                   </li>
                 ) : (
                   memories.map((m) => (
                     <li
                       key={m.id}
-                      className="flex items-start justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5"
+                      className="flex items-start justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated p-2.5"
                     >
                       <div className="min-w-0">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-accent-purple">
                           {m.kind}
                         </span>
-                        <p className="mt-0.5 text-xs text-slate-200">{m.content}</p>
+                        <p className="mt-0.5 text-xs text-ink">{m.content}</p>
                       </div>
                       <button
                         type="button"
                         aria-label="Delete memory"
                         onClick={() => deleteMemoryMutation.mutate(m.id)}
-                        className="shrink-0 rounded p-1 text-slate-500 hover:text-accent-coral"
+                        className="shrink-0 rounded p-1 text-ink-muted hover:text-accent-coral"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
