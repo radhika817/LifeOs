@@ -1,221 +1,137 @@
 # LifeOS
 
-A personal AI operating system web app for managing tasks, goals, habits, notes (second brain), calendar, AI assistance, and productivity analytics.
+A personal AI operating system web app for managing tasks, goals, habits, notes (Second Brain), AI planning, background reminders, and productivity analytics.
+
+## Features
+
+- **Dashboard**: Friendly AI Hero mascot with quick prompts, live Morning Briefing, Today (coral) & Tomorrow task cards, Goals overview, 7-day Habit consistency chart, Productivity ring, real scheduled Calendar timeline, and My Notes / Pending Requests shortcuts.
+- **Planner (`/planner`)**: List view (`Today`, `Tomorrow`, `Upcoming`, `Overdue`) with quick-add, category filters, priority dots, and 6 AM–11 PM Day Timeline view with scheduled blocks & unscheduled sidebar.
+- **Goals (`/goals`)**: OKR stat tiles, active objectives with cyan-to-blue progress bars, expandable milestones with purple-to-pink progress, automatic server-side `at_risk` / `completed` status logic, and AI `"Suggest next steps"`.
+- **Habits (`/habits`)**: Daily progress ring, one-tap check-off, 7-day dot rows, 30-day calendar heatmap drawer, and Habit Stacking chains.
+- **Second Brain (`/second-brain`)**: Capture notes, markdown preview, autosave drafts, SSRF-protected link saving (`/from-url`), semantic pgvector search with PostgreSQL `tsvector` keyword fallback, and a collapsible Memories panel.
+- **AI Assistant (`/ai-assistant`)**: Multi-agent **LangGraph** workflow (Orchestrator, Goal, Planner, Memory, Analysis, Synthesizer) with **propose-then-confirm** safety, per-agent trace chips, and structured weekly reviews.
+- **Analytics (`/analytics`)**: Consistency Score (`0–100`), 5-component breakdown, color-coded weekly trend, task area/donut charts, and rule-based insights.
+- **Notifications & Settings (`/notifications`, `/settings`)**: BullMQ background jobs (morning briefing, carry-over proposals, reminders, weekly review, daily maintenance), timezone-aware scheduling, quiet hours, AI privacy controls, and Agent Activity audit log.
+- **Light, Dark & System Theming**: Semantic CSS variable design system (`[data-theme="light"]` / `[data-theme="dark"]`), zero-flash pre-render theme script, top-bar & Settings segmented switcher (`Light` / `Dark` / `System`), `localStorage` + PostgreSQL (`user_settings.theme`) persistence, theme-aware Recharts charts, and WCAG AA verified contrast in both modes.
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  Client["React + Vite Client (Vercel)"] -->|HTTPS / JWT| API["Node.js + Express API (Render)"]
+  API -->|SQL + pgvector| DB[("PostgreSQL 16 + pgvector")]
+  API -->|BullMQ Enqueue| Redis[("Redis 7")]
+  Worker["BullMQ Worker Process"] -->|Consume Jobs| Redis
+  Worker -->|Read & Propose| DB
+  API -->|X-Service-Secret + 5m Internal JWT| AI["Python FastAPI + LangGraph AI Service (Render)"]
+  AI -->|Read & Propose Only| API
+  AI -->|Embeddings & LLM| Gemini["Google Gemini API"]
+```
+
+## Agent Graph & Safety Model
+
+**Core Safety Rule**: AI agents and background jobs **never write directly to user tables**. They read via scoped internal endpoints and write only `pending` rows into `agent_actions`. The user must click **Confirm** in the UI before the Node API applies the change inside a Zod-validated database transaction.
+
+```text
+User Message -> [Conversation Memory] -> [Orchestrator] -> [Memory Prefetch]
+                                                                   |
+                          +--------------------+-------------------+-------------------+
+                          v                    v                   v                   v
+                    [Goal Agent]        [Memory Agent]      [Analysis Agent]    [General Chat]
+                          |                    |                   |                   |
+                    (if planner)               |                   |                   |
+                          v                    |                   |                   |
+                   [Planner Agent]             |                   |                   |
+                          +--------------------+-------------------+-------------------+
+                                               |
+                                               v
+                                         [Synthesizer] -> { reply, actions, trace }
+```
 
 ## Tech Stack
 
-- **Frontend (`/client`)**: React 19, TypeScript, Vite, Tailwind CSS, React Router, Lucide Icons, Recharts, Framer Motion
-- **Backend (`/server`)**: Node.js, Express, CORS, dotenv, Nodemon
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form, Zod, Recharts, Framer Motion, Lucide Icons
+- **Backend**: Node.js, Express, PostgreSQL (`pg` + `pgvector`), Redis (`ioredis` + `bullmq`), JWT, `bcrypt` (cost 12), Helmet (CSP), `express-rate-limit`, Zod
+- **AI Service**: Python 3.12+, FastAPI, Uvicorn, LangGraph, LangChain, `google-genai`, Pydantic
+- **Testing & CI**: `node --test`, Python `unittest`, Playwright + `@axe-core/playwright`, GitHub Actions
 
-## Project Structure
+## Local Setup
 
-```text
-lifeos/
-├── client/                  # React + Vite + TypeScript frontend
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── dashboard/   # AiHeroCard, TaskListCard, GoalsCard, HabitCard, ProductivityCard, IntegrationsCard, CalendarCard
-│   │   │   ├── layout/      # AppShell, Sidebar, TopBar
-│   │   │   └── ui/          # Card, Button, Badge, ProgressBar, IconButton
-│   │   ├── config/          # Navigation routes & items
-│   │   ├── data/            # Mock data (mock.ts)
-│   │   └── pages/           # DashboardPage & placeholder route pages
-│   └── tailwind.config.js
-├── server/                  # Express API server
-│   ├── index.js             # Entry point with GET /api/health
-│   └── .env.example
-├── ai-service/              # Python FastAPI AI & embedding service
-│   ├── app/main.py          # /health and /embed (Gemini embeddings)
-│   ├── requirements.txt
-│   └── .env.example
-└── package.json             # Root monorepo scripts (concurrently)
-```
-
-## Getting Started
-
-1. **Install all dependencies** (root, client, and server):
-
-   ```bash
-   npm run install:all
-   ```
-
-2. **Configure environment variables** (optional):
-
-   ```bash
-   cp server/.env.example server/.env
-   ```
-
-3. **Run both client and server in development mode**:
-
-   ```bash
-   npm run dev
-   ```
-
-   - Frontend: `http://localhost:5173`
-   - Backend API: `http://localhost:5000`
-
-### Available Scripts
-
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Run client, server, and Python AI service concurrently |
-| `npm run dev:client` | Run Vite dev server only |
-| `npm run dev:server` | Run Express server with nodemon |
-| `npm run dev:ai` | Run Python FastAPI AI service (`uvicorn` on `:8000`) |
-| `npm run build` | Type-check and build `/client` for production |
-| `npm run migrate` | Run pending SQL migrations in `/server` |
-| `npm run seed` | Seed demo user & sample data into PostgreSQL |
-| `npm run embed:backfill` | Embed all notes & memories missing pgvector embeddings |
-| `npm run install:all` | Install dependencies for root, client, and server |
-
-## Python AI Service (`/ai-service`)
-
-1. **Create a virtual environment & install dependencies**:
-
-   ```bash
-   python3 -m venv ai-service/.venv
-   ai-service/.venv/bin/pip install -r ai-service/requirements.txt
-   ```
-
-2. **Configure environment variables**:
-
-   ```bash
-   cp ai-service/.env.example ai-service/.env
-   # Set GEMINI_API_KEY and AI_SERVICE_SECRET in ai-service/.env
-   # Ensure AI_SERVICE_SECRET matches server/.env
-   ```
-
-   Environment variables:
-   - `GEMINI_API_KEY`: Google Gemini API key (never logged or returned)
-   - `EMBEDDING_MODEL`: `gemini-embedding-001`
-   - `EMBEDDING_DIM`: `1536`
-   - `AI_SERVICE_SECRET`: Shared secret required in `X-Service-Secret` header
-
-3. **Run standalone**:
-
-   ```bash
-   npm run dev:ai
-   ```
-
-## Agent architecture
-
-LifeOS uses a **LangGraph** multi-agent workflow in `/ai-service` with a strict **propose-only safety rule**:
-
-```text
-User Message -> [Node /api/agent/chat] (mints 5m internal token)
-                        |
-                        v
-                 [Orchestrator] (classifies intent & extracts params)
-                        |
-             +----------+----------+
-             |                     |
-      (plan_day /            (general_chat /
-       manage_tasks)          unsupported)
-             |                     |
-             v                     v
-      [Planner Agent]       [General Responder]
-   (reads tasks/goals,             |
-    proposes actions)             END
-             |
-             v
-         [Composer] -> returns { reply, proposed_action_ids, trace }
-             |
-             v
-   User confirms in UI -> [Node POST /api/agent/actions/:id/confirm]
-                          (Zod validates & applies in DB transaction)
-```
-
-- Agents **never write directly to PostgreSQL**; they call `POST /internal/agent-actions` using the short-lived internal token to create `pending` rows in `agent_actions`.
-- Users review proposed actions in the AI Assistant chat and click **Confirm**, **Confirm all**, or **Reject**.
-
-### AI Assistant & Internal Endpoints
-- `POST /api/agent/chat` — Send chat message, run LangGraph, return `{ reply, actions, trace }`
-- `GET /api/agent/chat/history` — Fetch recent chat messages
-- `GET /api/agent/actions?status=pending` — List proposed agent actions
-- `POST /api/agent/actions/:id/confirm` — Validate & apply a pending action in a DB transaction
-- `POST /api/agent/actions/confirm-all` — Apply a batch of pending actions in a DB transaction
-- `POST /api/agent/actions/:id/reject` — Reject a pending action
-- `POST /internal/agent-actions` & `GET /internal/{tasks,goals,habits,dashboard}` — Internal-token-only routes for the Python agents
-
-## Database setup
-
-1. **Start PostgreSQL with pgvector**:
+1. **Start PostgreSQL (`pgvector`) & Redis**:
 
    ```bash
    docker compose up -d
    ```
 
-2. **Copy server environment variables** (if not already present):
+2. **Install dependencies**:
+
+   ```bash
+   npm run install:all
+   python3 -m venv ai-service/.venv
+   ai-service/.venv/bin/pip install -r ai-service/requirements.txt
+   ```
+
+3. **Configure environment variables**:
 
    ```bash
    cp server/.env.example server/.env
+   cp ai-service/.env.example ai-service/.env
+   # Add GEMINI_API_KEY to ai-service/.env for live AI & embeddings
    ```
 
-3. **Run database migrations**:
+4. **Run migrations & seed demo data** (`demo@lifeos.dev` / `demo1234`):
 
    ```bash
-   npm run migrate --prefix server
+   npm run migrate
+   npm run seed
    ```
 
-4. **Seed demo data** (`demo@lifeos.dev` / `demo1234`):
+5. **Run all 4 services** (Client `:5173`, API `:5000`, AI `:8000`, Worker):
 
    ```bash
-   npm run seed --prefix server
+   npm run dev
    ```
 
-5. **Verify database connectivity**:
+## Environment Variables
 
-   ```bash
-   curl http://localhost:5000/api/health/db
-   ```
+| Service | Variable | Description |
+| --- | --- | --- |
+| `server` | `DATABASE_URL` | PostgreSQL connection string |
+| `server` | `REDIS_URL` | Redis connection string (`redis://localhost:6379`) |
+| `server` | `JWT_SECRET` | User JWT signing secret (min 32 chars in prod) |
+| `server` | `INTERNAL_JWT_SECRET` | Internal agent token secret |
+| `server` | `AI_SERVICE_URL` | Python AI service base URL |
+| `server` | `AI_SERVICE_SECRET` | Shared secret for `X-Service-Secret` |
+| `server` | `CLIENT_ORIGIN` | Allowed CORS origin (e.g. Vercel URL) |
+| `server` | `AGENT_DAILY_CAP` | Max AI messages per user per day (default `50`) |
+| `ai-service` | `GEMINI_API_KEY` | Google Gemini API key |
+| `ai-service` | `LLM_MODEL` | Gemini chat model (default `gemini-2.5-flash`) |
+| `ai-service` | `EMBEDDING_MODEL` | Embedding model (`gemini-embedding-001`, dim `1536`) |
+| `ai-service` | `AI_SERVICE_SECRET` | Must match `server` |
+| `ai-service` | `NODE_API_URL` | Node API URL for internal tool callbacks |
+| `client` | `VITE_API_URL` | Backend API URL for production builds |
 
-## API Endpoints
+## Scripts
 
-### Health
-- `GET /api/health` — Server health check (`{ "status": "ok" }`)
-- `GET /api/health/db` — Database connectivity check (`SELECT 1`)
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Run client, API, AI service, and BullMQ worker |
+| `npm run build` | Type-check and build `/client` |
+| `npm run migrate` | Apply pending SQL migrations |
+| `npm run seed` | Seed demo user (disabled when `NODE_ENV=production`) |
+| `npm run embed:backfill` | Backfill pgvector embeddings for notes & memories |
+| `npm run test:all` | Run server tests, Python tests, and Playwright E2E |
 
-### Auth (`/api/auth`, rate-limited)
-- `POST /api/auth/register` — Register user (`name`, `email`, `password`) -> `{ token, user }`
-- `POST /api/auth/login` — Sign in (`email`, `password`) -> `{ token, user }`
-- `GET /api/auth/me` — Get current authenticated user (Bearer JWT)
+## Deployment
 
-### Tasks (`/api/tasks`, protected)
-- `GET /api/tasks` — List user tasks (query filters: `date`, `status`, `category`)
-- `POST /api/tasks` — Create a task
-- `PATCH /api/tasks/:id` — Update a task
-- `PATCH /api/tasks/:id/toggle` — Toggle task status (`todo` <-> `done`) and `completed_at`
-- `DELETE /api/tasks/:id` — Delete a task
+See [docs/DEPLOYMENT.md](file:///home/radhika/Programming/lifeos/docs/DEPLOYMENT.md) for the step-by-step **Vercel** + **Render Blueprint** (`render.yaml`) deployment guide.
 
-### Goals & Milestones (`/api/goals`, protected)
-- `GET /api/goals` — List goals with milestones and computed progress
-- `POST /api/goals` — Create a goal
-- `PATCH /api/goals/:id` — Update a goal
-- `DELETE /api/goals/:id` — Delete a goal
-- `POST /api/goals/:id/milestones` — Add a milestone (recomputes goal progress)
-- `PATCH /api/goals/:id/milestones/:milestoneId` — Update a milestone (recomputes goal progress)
-- `DELETE /api/goals/:id/milestones/:milestoneId` — Delete a milestone (recomputes goal progress)
+## Screenshots
 
-### Habits (`/api/habits`, protected)
-- `GET /api/habits` — List habits with last 7 days of logs, current streak, and success rate
-- `POST /api/habits` — Create a habit
-- `PATCH /api/habits/:id` — Update a habit
-- `DELETE /api/habits/:id` — Delete a habit
-- `POST /api/habits/:id/log` — Upsert a habit log for a date
+### Light Mode (`docs/screenshots/light/`)
+- Desktop: [Dashboard](docs/screenshots/light/dashboard-desktop.png) · [Planner](docs/screenshots/light/planner-desktop.png) · [Goals](docs/screenshots/light/goals-desktop.png) · [Habits](docs/screenshots/light/habits-desktop.png) · [Second Brain](docs/screenshots/light/second-brain-desktop.png) · [AI Assistant](docs/screenshots/light/assistant-desktop.png) · [Analytics](docs/screenshots/light/analytics-desktop.png) · [Settings](docs/screenshots/light/settings-desktop.png)
+- Mobile: [Dashboard](docs/screenshots/light/dashboard-mobile.png) · [Planner](docs/screenshots/light/planner-mobile.png)
 
-### Dashboard (`/api/dashboard`, protected)
-- `GET /api/dashboard` — Aggregated summary (today/tomorrow tasks, top 3 goals, goal stats, 7-day habit summary, weekly productivity stats)
-
-### Analytics (`/api/analytics`, protected)
-- `GET /api/analytics?range=week|month` — Tasks, goals, habit consistency breakdown, and rule-based insights
-
-### Second Brain — Notes & Memories (`/api/notes`, `/api/memories`, protected)
-- `GET /api/notes` — List notes (filters: `tag`, `q`, `pinned`)
-- `GET /api/notes/search?q=...` — Semantic pgvector search with automatic PostgreSQL full-text keyword fallback
-- `POST /api/notes` — Create a note (embeds in background)
-- `POST /api/notes/from-url` — Save a link note with SSRF protection
-- `PATCH /api/notes/:id` — Update a note
-- `DELETE /api/notes/:id` — Delete a note
-- `GET /api/memories` — List saved memories
-- `POST /api/memories` — Save a memory fact/preference (embeds in background)
-- `DELETE /api/memories/:id` — Delete a memory
+### Dark Mode (`docs/screenshots/dark/`)
+- Desktop: [Dashboard](docs/screenshots/dark/dashboard-desktop.png) · [Planner](docs/screenshots/dark/planner-desktop.png) · [Goals](docs/screenshots/dark/goals-desktop.png) · [Habits](docs/screenshots/dark/habits-desktop.png) · [Second Brain](docs/screenshots/dark/second-brain-desktop.png) · [AI Assistant](docs/screenshots/dark/assistant-desktop.png) · [Analytics](docs/screenshots/dark/analytics-desktop.png) · [Settings](docs/screenshots/dark/settings-desktop.png)
+- Mobile: [Dashboard](docs/screenshots/dark/dashboard-mobile.png) · [Planner](docs/screenshots/dark/planner-mobile.png)
