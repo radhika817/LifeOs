@@ -52,7 +52,7 @@ const darkCategoryClasses: Record<TaskCategoryApi, string> = {
   health: 'bg-accent-mint/15 text-accent-mint border-accent-mint/25',
   study: 'bg-accent-purple/15 text-accent-purple border-accent-purple/25',
   family: 'bg-accent-coral/15 text-accent-coral border-accent-coral/25',
-  other: 'bg-white/10 text-slate-300 border-white/15',
+  other: 'bg-white/10 text-ink-muted border-border-subtle',
 };
 
 interface TaskGroupCardProps {
@@ -94,14 +94,14 @@ function TaskGroupCard({
       padding="lg"
       className={
         isToday
-          ? 'border-transparent bg-[#E89B8B] text-[#1A1412]'
-          : 'border-white/[0.08] bg-surface'
+          ? 'border-transparent bg-today-bg text-today-text'
+          : 'border-border-subtle bg-surface'
       }
     >
       <div className="flex items-center justify-between gap-2">
         <h2
           className={`font-display text-lg font-bold ${
-            isToday ? 'text-[#1A1412]' : 'text-white'
+            isToday ? 'text-today-text' : 'text-ink'
           }`}
         >
           {title}
@@ -110,7 +110,7 @@ function TaskGroupCard({
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             isToday
               ? 'bg-white/30 text-[#1A1412]'
-              : 'border border-white/[0.08] bg-white/[0.05] text-slate-300'
+              : 'border border-border-subtle bg-surface-elevated text-ink-muted'
           }`}
         >
           {completedCount}/{tasks.length}
@@ -136,12 +136,12 @@ function TaskGroupCard({
         <div className="mt-5 flex flex-col items-center py-6 text-center">
           <Inbox
             className={`h-7 w-7 ${
-              isToday ? 'text-[#1A1412]/50' : 'text-slate-500'
+              isToday ? 'text-[#1A1412]/50' : 'text-ink-muted'
             }`}
           />
           <p
             className={`mt-2 text-xs ${
-              isToday ? 'text-[#1A1412]/70' : 'text-slate-400'
+              isToday ? 'text-[#1A1412]/70' : 'text-ink-muted'
             }`}
           >
             No tasks in {title.toLowerCase()}.
@@ -166,7 +166,7 @@ function TaskGroupCard({
                       ? done
                         ? 'bg-transparent'
                         : 'bg-white/25 hover:bg-white/35'
-                      : 'bg-white/[0.04] hover:bg-white/[0.07]'
+                      : 'bg-surface-elevated hover:bg-hovertint'
                   }`}
                 >
                   <button
@@ -187,7 +187,7 @@ function TaskGroupCard({
                             : 'border-[#1A1412]/55'
                           : done
                           ? 'border-accent-teal bg-accent-teal text-canvas'
-                          : 'border-white/30'
+                          : 'border-border-strong'
                       }`}
                     >
                       {done && <Check className="h-2.5 w-2.5 stroke-[3]" />}
@@ -207,8 +207,8 @@ function TaskGroupCard({
                             ? 'text-[#1A1412]/60 line-through'
                             : 'text-[#1A1412]'
                           : done
-                          ? 'text-slate-500 line-through'
-                          : 'text-slate-200'
+                          ? 'text-ink-muted line-through'
+                          : 'text-ink'
                       }`}
                     >
                       {task.title}
@@ -219,7 +219,7 @@ function TaskGroupCard({
                     {timeLabel && (
                       <span
                         className={`hidden items-center gap-1 text-[11px] sm:inline-flex ${
-                          isToday ? 'text-[#1A1412]/75' : 'text-slate-400'
+                          isToday ? 'text-[#1A1412]/75' : 'text-ink-muted'
                         }`}
                       >
                         <Clock className="h-3 w-3" />
@@ -246,7 +246,7 @@ function TaskGroupCard({
                       className={`rounded-full p-1 transition-colors ${
                         isToday
                           ? 'text-[#1A1412]/70 hover:bg-black/10'
-                          : 'text-slate-400 hover:bg-white/[0.08] hover:text-white'
+                          : 'text-ink-muted hover:bg-hovertint hover:text-ink'
                       }`}
                     >
                       <MoreVertical className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ function TaskGroupCard({
                 {openMenuId === task.id && (
                   <div
                     role="menu"
-                    className="absolute right-2 top-10 z-20 w-36 rounded-xl border border-white/[0.1] bg-surface-elevated p-1 shadow-card"
+                    className="absolute right-2 top-10 z-20 w-36 rounded-xl border border-border-subtle bg-surface-elevated p-1 shadow-card"
                   >
                     <button
                       type="button"
@@ -266,7 +266,7 @@ function TaskGroupCard({
                         setOpenMenuId(null);
                         onEdit(task);
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs text-slate-200 hover:bg-white/[0.08]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs text-ink hover:bg-hovertint"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       Edit
@@ -499,17 +499,17 @@ export function PlannerPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Planner
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Organize your tasks, time blocks, and priorities
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Date Navigator */}
-          <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-surface p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-border-subtle bg-surface p-1">
             <IconButton
               label="Previous day"
               onClick={() => setSelectedDate((d) => addDays(d, -1))}
@@ -520,7 +520,7 @@ export function PlannerPage() {
             <button
               type="button"
               onClick={() => setSelectedDate(todayStr)}
-              className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-white/[0.06]"
+              className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-elevated"
             >
               Today
             </button>
@@ -529,7 +529,7 @@ export function PlannerPage() {
               value={selectedDate}
               onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
               aria-label="Select date"
-              className="h-8 rounded-lg bg-transparent px-2 text-xs text-slate-200 focus:outline-none"
+              className="h-8 rounded-lg bg-transparent px-2 text-xs text-ink focus:outline-none"
             />
             <IconButton
               label="Next day"
@@ -541,14 +541,14 @@ export function PlannerPage() {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center rounded-xl border border-white/[0.08] bg-surface p-1">
+          <div className="flex items-center rounded-xl border border-border-subtle bg-surface p-1">
             <button
               type="button"
               onClick={() => setViewMode('list')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'list'
                   ? 'bg-white/[0.1] text-white'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <LayoutList className="h-3.5 w-3.5" />
@@ -560,7 +560,7 @@ export function PlannerPage() {
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'timeline'
                   ? 'bg-white/[0.1] text-white'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <CalendarDays className="h-3.5 w-3.5" />
@@ -592,8 +592,8 @@ export function PlannerPage() {
               onClick={() => setCategoryFilter(pill.key)}
               className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? 'border-white bg-white/[0.08] text-white'
-                  : 'border-white/[0.12] bg-transparent text-slate-400 hover:border-white/30 hover:text-slate-200'
+                  ? 'border-ink bg-surface-elevated text-ink'
+                  : 'border-border-subtle bg-transparent text-ink-muted hover:border-border-strong hover:text-ink'
               }`}
             >
               {pill.label}
@@ -605,8 +605,8 @@ export function PlannerPage() {
       {/* Content */}
       {isLoading ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
-          <div className="h-72 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-72 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+          <div className="h-72 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
         </div>
       ) : viewMode === 'timeline' ? (
         <PlannerTimelineView
@@ -697,9 +697,9 @@ export function PlannerPage() {
         title="Delete Task"
         maxWidthClass="sm:max-w-sm"
       >
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-ink-muted">
           Are you sure you want to delete{' '}
-          <span className="font-semibold text-white">
+          <span className="font-semibold text-ink">
             &ldquo;{deletingTask?.title}&rdquo;
           </span>
           ? This action cannot be undone.
