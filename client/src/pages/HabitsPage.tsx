@@ -16,7 +16,7 @@ function TodayProgressRing({ done, total }: { done: number; total: number }) {
   const offset = circumference - (pct / 100) * circumference;
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-surface px-3.5 py-2">
+    <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface px-3.5 py-2">
       <div className="relative h-12 w-12 shrink-0">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
           <circle
@@ -39,15 +39,15 @@ function TodayProgressRing({ done, total }: { done: number; total: number }) {
             strokeDashoffset={offset}
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white">
+        <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-ink">
           {pct}%
         </span>
       </div>
       <div>
-        <p className="text-xs font-semibold text-white">
+        <p className="text-xs font-semibold text-ink">
           {done}/{total} done today
         </p>
-        <p className="text-[11px] text-slate-400">Daily habit ring</p>
+        <p className="text-[11px] text-ink-muted">Daily habit ring</p>
       </div>
     </div>
   );
@@ -215,10 +215,10 @@ export function HabitsPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Habits
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Build daily consistency and stack routines effortlessly
           </p>
         </div>
@@ -241,7 +241,7 @@ export function HabitsPage() {
       {/* Top Stat Tiles */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card padding="md" interactive>
-          <p className="text-xs uppercase tracking-wider text-slate-400">
+          <p className="text-xs uppercase tracking-wider text-ink-muted">
             Done Today
           </p>
           <p className="mt-2 font-display text-3xl font-bold text-accent-mint">
@@ -250,17 +250,17 @@ export function HabitsPage() {
         </Card>
 
         <Card padding="md" interactive>
-          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-slate-400">
+          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-ink-muted">
             <Flame className="h-3.5 w-3.5 text-accent-coral" />
             Best Current Streak
           </p>
-          <p className="mt-2 font-display text-3xl font-bold text-white">
+          <p className="mt-2 font-display text-3xl font-bold text-ink">
             {bestStreak}d
           </p>
         </Card>
 
         <Card padding="md" interactive>
-          <p className="text-xs uppercase tracking-wider text-slate-400">
+          <p className="text-xs uppercase tracking-wider text-ink-muted">
             Success Rate (30d)
           </p>
           <p className="mt-2 font-display text-3xl font-bold text-accent-teal">
@@ -272,17 +272,17 @@ export function HabitsPage() {
       {/* Habit List */}
       {isLoading ? (
         <div className="space-y-3">
-          <div className="h-20 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
-          <div className="h-20 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
-          <div className="h-20 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-20 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+          <div className="h-20 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+          <div className="h-20 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
         </div>
       ) : habits.length === 0 ? (
         <Card padding="lg" className="flex flex-col items-center py-12 text-center">
-          <Sparkles className="h-10 w-10 text-slate-500" />
-          <h2 className="mt-3 font-display text-base font-semibold text-white">
+          <Sparkles className="h-10 w-10 text-ink-muted" />
+          <h2 className="mt-3 font-display text-base font-semibold text-ink">
             No habits yet
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Create your first daily habit to start building a streak.
           </p>
           <Button
@@ -324,7 +324,7 @@ export function HabitsPage() {
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all ${
                       habit.todayDone
                         ? 'border-accent-mint bg-accent-mint text-canvas shadow-[0_0_16px_rgba(110,231,183,0.4)]'
-                        : 'border-white/25 bg-white/[0.03] text-transparent hover:border-accent-mint/60'
+                        : 'border-border-strong bg-surface-elevated text-transparent hover:border-accent-mint/60'
                     }`}
                   >
                     <Check className="h-4 w-4 stroke-[3]" />
@@ -335,14 +335,14 @@ export function HabitsPage() {
                     onClick={() => setDetailHabitId(habit.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-accent-teal">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-elevated text-accent-teal">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white hover:text-accent-blue">
+                      <p className="truncate text-sm font-semibold text-ink hover:text-accent-blue">
                         {habit.name}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ink-muted">
                         {habit.frequency} · {habit.successRate}% rate
                       </p>
                     </div>
@@ -366,10 +366,10 @@ export function HabitsPage() {
                               ? 'border-accent-mint bg-accent-mint'
                               : day.logged
                               ? 'border-accent-coral/60 bg-accent-coral/25'
-                              : 'border-white/20 bg-transparent'
+                              : 'border-border-strong bg-transparent'
                           }`}
                         />
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[10px] text-ink-muted">
                           {day.weekday?.charAt(0)}
                         </span>
                       </div>
@@ -392,11 +392,11 @@ export function HabitsPage() {
         <Card padding="lg">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4 text-accent-purple" />
-            <h2 className="font-display text-base font-semibold text-white">
+            <h2 className="font-display text-base font-semibold text-ink">
               Habit Stacking
             </h2>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-ink-muted">
             Chain a new habit right after an established anchor habit.
           </p>
 
@@ -408,10 +408,10 @@ export function HabitsPage() {
                 return (
                   <div
                     key={h.id}
-                    className="inline-flex items-center gap-2 rounded-full border border-accent-purple/30 bg-accent-purple/10 px-3.5 py-1.5 text-xs text-slate-100"
+                    className="inline-flex items-center gap-2 rounded-full border border-accent-purple/30 bg-accent-purple/10 px-3.5 py-1.5 text-xs text-ink"
                   >
-                    <span className="text-slate-400">After</span>
-                    <span className="font-semibold text-white">{anchor.name}</span>
+                    <span className="text-ink-muted">After</span>
+                    <span className="font-semibold text-ink">{anchor.name}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-accent-purple" />
                     <span className="font-semibold text-accent-teal">{h.name}</span>
                   </div>
@@ -425,7 +425,7 @@ export function HabitsPage() {
               value={stackAnchorId}
               onChange={(e) => setStackAnchorId(e.target.value)}
               aria-label="Anchor habit"
-              className="h-9 rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-xs text-slate-200 focus:outline-none"
+              className="h-9 rounded-xl border border-border-subtle bg-surface-elevated px-3 text-xs text-ink focus:outline-none"
             >
               <option value="">After habit...</option>
               {habits.map((h) => (
@@ -435,13 +435,13 @@ export function HabitsPage() {
               ))}
             </select>
 
-            <ArrowRight className="h-4 w-4 text-slate-500" />
+            <ArrowRight className="h-4 w-4 text-ink-muted" />
 
             <select
               value={stackTargetId}
               onChange={(e) => setStackTargetId(e.target.value)}
               aria-label="Stacked habit"
-              className="h-9 rounded-xl border border-white/[0.08] bg-canvas/75 px-3 text-xs text-slate-200 focus:outline-none"
+              className="h-9 rounded-xl border border-border-subtle bg-surface-elevated px-3 text-xs text-ink focus:outline-none"
             >
               <option value="">Do habit...</option>
               {habits.map((h) => (
