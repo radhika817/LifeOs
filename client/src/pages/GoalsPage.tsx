@@ -14,16 +14,24 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { Button, Card, IconButton, Modal } from '../components/ui';
+import { ActionProposalCard } from '../components/assistant/ActionProposalCard';
 import { GoalModal, type GoalSubmitPayload } from '../components/goals/GoalModal';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../lib/api';
-import type { ApiGoal, ApiMilestone, GoalStatusApi, PriorityApi } from '../types/api';
+import type {
+  AgentChatResponse,
+  ApiAgentAction,
+  ApiGoal,
+  ApiMilestone,
+  GoalStatusApi,
+  PriorityApi,
+} from '../types/api';
 
 const priorityBadgeClasses: Record<PriorityApi, string> = {
-  critical: 'border-red-500/30 bg-red-500/15 text-red-400',
-  high: 'border-amber-500/30 bg-amber-500/15 text-amber-300',
+  critical: 'border-status-danger/30 bg-status-danger/15 text-status-danger',
+  high: 'border-status-warning/30 bg-status-warning/15 text-status-warning',
   medium: 'border-accent-blue/30 bg-accent-blue/15 text-accent-blue',
-  low: 'border-white/15 bg-white/[0.06] text-slate-300',
+  low: 'border-border-subtle bg-surface-elevated text-ink-muted',
 };
 
 const statusChipConfig: Record<
@@ -32,15 +40,15 @@ const statusChipConfig: Record<
 > = {
   active: {
     label: 'In Progress',
-    classes: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
+    classes: 'bg-accent-blue/15 text-accent-blue border-accent-blue/30',
   },
   completed: {
     label: 'Completed',
-    classes: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+    classes: 'bg-status-success/15 text-status-success border-status-success/30',
   },
   at_risk: {
     label: 'At Risk',
-    classes: 'bg-orange-500/20 text-orange-300 border-orange-400/30',
+    classes: 'bg-accent-coral/15 text-accent-coral border-accent-coral/30',
   },
 };
 
@@ -52,6 +60,9 @@ export function GoalsPage() {
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<ApiGoal | null>(null);
   const [deletingGoal, setDeletingGoal] = useState<ApiGoal | null>(null);
+  const [suggestGoal, setSuggestGoal] = useState<ApiGoal | null>(null);
+  const [suggestReply, setSuggestReply] = useState<string | null>(null);
+  const [suggestActions, setSuggestActions] = useState<ApiAgentAction[]>([]);
 
   const { data: goals = [], isLoading } = useQuery({
     queryKey: ['goals'],
@@ -208,6 +219,46 @@ export function GoalsPage() {
     },
   });
 
+  const suggestStepsMutation = useMutation({
+    mutationFn: (goal: ApiGoal) =>
+      apiFetch<AgentChatResponse>('/api/agent/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          message: `Suggest the next 3 achievable steps for my goal "${goal.title}" (ID: ${goal.id}) and propose them as tasks or milestones.`,
+        }),
+      }),
+    onSuccess: (res) => {
+      setSuggestReply(res.reply);
+      setSuggestActions(res.actions);
+    },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : 'Could not get AI suggestions', 'error');
+    },
+  });
+
+  const confirmSuggestAction = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/agent/actions/${id}/confirm`, { method: 'POST' }),
+    onSuccess: (_res, id) => {
+      setSuggestActions((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status: 'applied' } : a))
+      );
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      showToast('Applied to your Goals & Planner', 'success');
+    },
+  });
+
+  const rejectSuggestAction = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/agent/actions/${id}/reject`, { method: 'POST' }),
+    onSuccess: (_res, id) => {
+      setSuggestActions((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status: 'rejected' } : a))
+      );
+    },
+  });
+
   const totalObjectives = goals.length;
   const totalKeyResults = goals.reduce((sum, g) => sum + g.milestones.length, 0);
   const completedCount = goals.filter((g) => g.status === 'completed').length;
@@ -245,10 +296,10 @@ export function GoalsPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Goal Tracker
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Track objectives, key results, and milestone progress
           </p>
         </div>
@@ -276,10 +327,10 @@ export function GoalsPage() {
               >
                 <Icon className="h-5 w-5" />
               </div>
-              <p className="mt-3 font-display text-2xl font-bold text-white">
+              <p className="mt-3 font-display text-2xl font-bold text-ink">
                 {tile.value}
               </p>
-              <p className="mt-0.5 text-xs text-slate-400">{tile.label}</p>
+              <p className="mt-0.5 text-xs text-ink-muted">{tile.label}</p>
             </Card>
           );
         })}
@@ -287,22 +338,22 @@ export function GoalsPage() {
 
       {/* Active Objectives */}
       <div className="space-y-4">
-        <h2 className="font-display text-lg font-semibold text-white">
+        <h2 className="font-display text-lg font-semibold text-ink">
           Active Objectives
         </h2>
 
         {isLoading ? (
           <div className="space-y-4">
-            <div className="h-44 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
-            <div className="h-44 animate-pulse rounded-2xl border border-white/[0.08] bg-surface" />
+            <div className="h-44 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+            <div className="h-44 animate-pulse rounded-2xl border border-border-subtle bg-surface" />
           </div>
         ) : goals.length === 0 ? (
           <Card padding="lg" className="flex flex-col items-center py-12 text-center">
-            <Target className="h-10 w-10 text-slate-500" />
-            <h3 className="mt-3 font-display text-base font-semibold text-white">
+            <Target className="h-10 w-10 text-ink-muted" />
+            <h3 className="mt-3 font-display text-base font-semibold text-ink">
               No objectives yet
             </h3>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-ink-muted">
               Create your first goal with milestones to track your progress.
             </p>
             <Button
@@ -327,7 +378,7 @@ export function GoalsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="font-display text-lg font-bold text-white">
+                      <h3 className="font-display text-lg font-bold text-ink">
                         {goal.title}
                       </h3>
                       <span
@@ -339,7 +390,7 @@ export function GoalsPage() {
                       </span>
                     </div>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
                       {goal.category && (
                         <span className="capitalize">Category: {goal.category}</span>
                       )}
@@ -347,7 +398,7 @@ export function GoalsPage() {
                     </div>
 
                     {goal.description && (
-                      <p className="mt-2 text-xs text-slate-400">
+                      <p className="mt-2 text-xs text-ink-muted">
                         {goal.description}
                       </p>
                     )}
@@ -383,10 +434,10 @@ export function GoalsPage() {
                 {/* Overall Progress (Cyan to Blue gradient) */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Overall Progress</span>
-                    <span className="font-bold text-white">{goal.progress}%</span>
+                    <span className="text-ink-muted">Overall Progress</span>
+                    <span className="font-bold text-ink">{goal.progress}%</span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-hovertint">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-accent-teal to-accent-blue transition-all duration-300"
                       style={{ width: `${goal.progress}%` }}
@@ -395,7 +446,7 @@ export function GoalsPage() {
                 </div>
 
                 {/* Actions Row: Expand Milestones + Suggest Next Steps */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3">
                   <button
                     type="button"
                     onClick={() =>
@@ -404,7 +455,7 @@ export function GoalsPage() {
                         [goal.id]: !isExpanded,
                       }))
                     }
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
                   >
                     {isExpanded ? (
                       <ChevronUp className="h-4 w-4" />
@@ -414,38 +465,33 @@ export function GoalsPage() {
                     Milestones ({goal.milestones.length})
                   </button>
 
-                  <div className="group relative inline-block">
-                    <button
-                      type="button"
-                      disabled
-                      title="Coming with the AI agents"
-                      aria-label="Suggest next steps (Coming with the AI agents)"
-                      className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-500"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Suggest next steps
-                    </button>
-                    <span
-                      role="tooltip"
-                      className="pointer-events-none absolute bottom-full right-0 mb-2 hidden whitespace-nowrap rounded-lg border border-white/[0.1] bg-surface-elevated px-2.5 py-1 text-[11px] text-slate-200 shadow-card group-hover:block"
-                    >
-                      Coming with the AI agents
-                    </span>
-                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSuggestGoal(goal);
+                      setSuggestReply(null);
+                      setSuggestActions([]);
+                      suggestStepsMutation.mutate(goal);
+                    }}
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-accent-purple" />
+                    Suggest next steps
+                  </Button>
                 </div>
 
                 {/* Expandable Milestones */}
                 {isExpanded && (
                   <div className="mt-3 space-y-2.5">
                     {goal.milestones.length === 0 ? (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-ink-muted">
                         No milestones added yet. Edit this goal to add milestones.
                       </p>
                     ) : (
                       goal.milestones.map((m) => (
                         <div
                           key={m.id}
-                          className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"
+                          className="rounded-xl border border-border-subtle bg-surface-elevated p-3"
                         >
                           <div className="flex items-center justify-between gap-3">
                             <button
@@ -466,7 +512,7 @@ export function GoalsPage() {
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                                   m.completed
                                     ? 'border-fuchsia-500 bg-fuchsia-500 text-white'
-                                    : 'border-white/30 bg-transparent'
+                                    : 'border-border-strong bg-transparent'
                                 }`}
                               >
                                 {m.completed && <Check className="h-3 w-3 stroke-[3]" />}
@@ -474,20 +520,20 @@ export function GoalsPage() {
                               <span
                                 className={`truncate text-xs font-medium ${
                                   m.completed
-                                    ? 'text-slate-400 line-through'
-                                    : 'text-slate-100'
+                                    ? 'text-ink-muted line-through'
+                                    : 'text-ink'
                                 }`}
                               >
                                 {m.title}
                               </span>
                             </button>
 
-                            <span className="shrink-0 text-xs font-semibold text-slate-300">
+                            <span className="shrink-0 text-xs font-semibold text-ink-muted">
                               {m.completed ? '100%' : '0%'}
                             </span>
                           </div>
 
-                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 transition-all duration-300"
                               style={{ width: m.completed ? '100%' : '0%' }}
@@ -524,6 +570,38 @@ export function GoalsPage() {
         }}
       />
 
+      {/* Suggest Next Steps Modal */}
+      <Modal
+        open={Boolean(suggestGoal)}
+        onClose={() => setSuggestGoal(null)}
+        title={`Next Steps: ${suggestGoal?.title ?? ''}`}
+        maxWidthClass="sm:max-w-xl"
+      >
+        {suggestStepsMutation.isPending ? (
+          <div className="space-y-3 py-6">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-white/10" />
+            <div className="h-24 animate-pulse rounded-xl bg-surface-elevated" />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {suggestReply && (
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                {suggestReply}
+              </p>
+            )}
+            {suggestActions.length > 0 && (
+              <ActionProposalCard
+                actions={suggestActions}
+                isBusy={confirmSuggestAction.isPending || rejectSuggestAction.isPending}
+                onConfirm={(id) => confirmSuggestAction.mutate(id)}
+                onReject={(id) => rejectSuggestAction.mutate(id)}
+                onConfirmAll={(ids) => ids.forEach((id) => confirmSuggestAction.mutate(id))}
+              />
+            )}
+          </div>
+        )}
+      </Modal>
+
       {/* Delete Goal Confirmation Modal */}
       <Modal
         open={Boolean(deletingGoal)}
@@ -531,9 +609,9 @@ export function GoalsPage() {
         title="Delete Goal"
         maxWidthClass="sm:max-w-sm"
       >
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-ink-muted">
           Are you sure you want to delete{' '}
-          <span className="font-semibold text-white">
+          <span className="font-semibold text-ink">
             &ldquo;{deletingGoal?.title}&rdquo;
           </span>{' '}
           and all its milestones?
