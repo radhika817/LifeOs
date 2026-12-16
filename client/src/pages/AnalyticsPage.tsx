@@ -24,6 +24,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Badge, Button, Card } from '../components/ui';
+import { useTheme } from '../context/ThemeContext';
 import { apiFetch } from '../lib/api';
 import type { AnalyticsResponse } from '../types/api';
 
@@ -38,15 +39,15 @@ function getBarColor(rate: number): string {
 function AnalyticsSkeleton() {
   return (
     <div className="mx-auto max-w-7xl animate-pulse space-y-6">
-      <div className="h-36 rounded-2xl border border-white/[0.08] bg-surface" />
+      <div className="h-36 rounded-2xl border border-border-subtle bg-surface" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="h-24 rounded-2xl border border-white/[0.08] bg-surface" />
-        <div className="h-24 rounded-2xl border border-white/[0.08] bg-surface" />
-        <div className="h-24 rounded-2xl border border-white/[0.08] bg-surface" />
+        <div className="h-24 rounded-2xl border border-border-subtle bg-surface" />
+        <div className="h-24 rounded-2xl border border-border-subtle bg-surface" />
+        <div className="h-24 rounded-2xl border border-border-subtle bg-surface" />
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="h-72 rounded-2xl border border-white/[0.08] bg-surface" />
-        <div className="h-72 rounded-2xl border border-white/[0.08] bg-surface" />
+        <div className="h-72 rounded-2xl border border-border-subtle bg-surface" />
+        <div className="h-72 rounded-2xl border border-border-subtle bg-surface" />
       </div>
     </div>
   );
@@ -54,6 +55,18 @@ function AnalyticsSkeleton() {
 
 export function AnalyticsPage() {
   const [range, setRange] = useState<'week' | 'month'>('week');
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
+  const tickColor = isLight ? '#5B6475' : '#94A3B8';
+  const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+  const tooltipStyle = {
+    backgroundColor: isLight ? '#FFFFFF' : '#0D1526',
+    border: isLight ? '1px solid #E5E9F2' : '1px solid rgba(255,255,255,0.12)',
+    borderRadius: '0.75rem',
+    fontSize: '12px',
+    color: isLight ? '#0B1220' : '#F1F5F9',
+  };
+  const bestStroke = isLight ? '#0B1220' : '#FFFFFF';
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['analytics', range],
@@ -69,10 +82,10 @@ export function AnalyticsPage() {
       <div className="mx-auto max-w-2xl py-12">
         <Card padding="lg" className="border-accent-coral/35 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-accent-coral" />
-          <h2 className="mt-3 font-display text-lg font-semibold text-white">
+          <h2 className="mt-3 font-display text-lg font-semibold text-ink">
             Failed to load analytics
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             {error instanceof Error ? error.message : 'Something went wrong.'}
           </p>
           <Button variant="primary" onClick={() => refetch()} className="mt-5">
@@ -94,22 +107,22 @@ export function AnalyticsPage() {
       {/* Header + Range Toggle */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Analytics
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Streak tracking, consistency breakdown, and productivity patterns
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-white/[0.08] bg-surface p-1">
+        <div className="inline-flex rounded-xl border border-border-subtle bg-surface p-1">
           <button
             type="button"
             onClick={() => setRange('week')}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
               range === 'week'
-                ? 'bg-accent-blue text-white'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#2563EB] text-white'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             This week
@@ -119,8 +132,8 @@ export function AnalyticsPage() {
             onClick={() => setRange('month')}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
               range === 'month'
-                ? 'bg-accent-blue text-white'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#2563EB] text-white'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             This month
@@ -130,11 +143,11 @@ export function AnalyticsPage() {
 
       {!hasAnyData ? (
         <Card padding="lg" className="flex flex-col items-center py-14 text-center">
-          <BarChart3 className="h-10 w-10 text-slate-500" />
-          <h2 className="mt-3 font-display text-base font-semibold text-white">
+          <BarChart3 className="h-10 w-10 text-ink-muted" />
+          <h2 className="mt-3 font-display text-base font-semibold text-ink">
             No analytics data yet
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Add some tasks, goals, or habits to start seeing your patterns here.
           </p>
         </Card>
@@ -146,15 +159,15 @@ export function AnalyticsPage() {
               <div>
                 <p className="font-mono text-5xl font-bold tracking-tight text-accent-teal sm:text-6xl">
                   {data.habits.consistencyScore}
-                  <span className="text-2xl text-slate-400 sm:text-3xl">/100</span>
+                  <span className="text-2xl text-ink-muted sm:text-3xl">/100</span>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2.5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                     Consistency Score — {data.habits.label}
                   </span>
                   <Badge variant="teal">{data.habits.bestWeekday} best day</Badge>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">{data.habits.summary}</p>
+                <p className="mt-1 text-xs text-ink-muted">{data.habits.summary}</p>
               </div>
             </div>
           </Card>
@@ -168,7 +181,7 @@ export function AnalyticsPage() {
               <p className="mt-2 font-display text-2xl font-bold text-accent-mint">
                 {data.habits.doneToday}/{data.habits.totalHabits}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Done
               </p>
             </Card>
@@ -180,7 +193,7 @@ export function AnalyticsPage() {
               <p className="mt-2 font-display text-2xl font-bold text-accent-coral">
                 {data.habits.bestStreak}d
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Streak
               </p>
             </Card>
@@ -192,7 +205,7 @@ export function AnalyticsPage() {
               <p className="mt-2 font-display text-2xl font-bold text-accent-teal">
                 {data.habits.successRate}%
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Rate
               </p>
             </Card>
@@ -202,11 +215,11 @@ export function AnalyticsPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card padding="lg">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   Weekly Consistency Trend
                 </h2>
-                <span className="text-xs text-slate-400">
-                  Best: <strong className="text-white">{data.habits.bestWeekday}</strong>
+                <span className="text-xs text-ink-muted">
+                  Best: <strong className="text-ink">{data.habits.bestWeekday}</strong>
                 </span>
               </div>
 
@@ -221,23 +234,17 @@ export function AnalyticsPage() {
                       dataKey="weekday"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={{ fill: tickColor, fontSize: 11 }}
                     />
                     <YAxis
                       domain={[0, 100]}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#64748B', fontSize: 10 }}
+                      tick={{ fill: tickColor, fontSize: 10 }}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-                      contentStyle={{
-                        backgroundColor: '#0D1526',
-                        border: '1px solid rgba(255,255,255,0.12)',
-                        borderRadius: '0.75rem',
-                        fontSize: '12px',
-                        color: '#F1F5F9',
-                      }}
+                      cursor={{ fill: isLight ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.04)' }}
+                      contentStyle={tooltipStyle}
                       formatter={(val) => [`${val}%`, 'Consistency']}
                     />
                     <Bar dataKey="rate" radius={[6, 6, 4, 4]} barSize={28}>
@@ -245,7 +252,7 @@ export function AnalyticsPage() {
                         <Cell
                           key={`bar-${idx}`}
                           fill={getBarColor(entry.rate)}
-                          stroke={entry.isBest ? '#FFFFFF' : 'none'}
+                          stroke={entry.isBest ? bestStroke : 'none'}
                           strokeWidth={entry.isBest ? 2 : 0}
                         />
                       ))}
@@ -253,13 +260,13 @@ export function AnalyticsPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-[11px] text-ink-muted">
                 Teal &ge;75% · Amber 45–74% · Red &lt;45% · White outline marks best day
               </p>
             </Card>
 
             <Card padding="lg">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Consistency Breakdown
               </h2>
 
@@ -274,13 +281,13 @@ export function AnalyticsPage() {
                             className="h-2.5 w-2.5 rounded-full"
                             style={{ backgroundColor: item.color }}
                           />
-                          <span className="font-medium text-slate-200">{item.label}</span>
+                          <span className="font-medium text-ink">{item.label}</span>
                         </div>
-                        <span className="font-mono font-semibold text-slate-300">
+                        <span className="font-mono font-semibold text-ink-muted">
                           {item.score}/{item.max}
                         </span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-elevated">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{ width: `${pct}%`, backgroundColor: item.color }}
@@ -297,10 +304,10 @@ export function AnalyticsPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <Card padding="lg" className="lg:col-span-2">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   Tasks Completed Per Day
                 </h2>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-ink-muted">
                   {data.tasks.completedTasks}/{data.tasks.totalTasks} done ({data.tasks.completionRate}%)
                 </span>
               </div>
@@ -318,28 +325,20 @@ export function AnalyticsPage() {
                         <stop offset="100%" stopColor="#3B82F6" stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <CartesianGrid stroke={gridColor} vertical={false} />
                     <XAxis
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#94A3B8', fontSize: 11 }}
+                      tick={{ fill: tickColor, fontSize: 11 }}
                     />
                     <YAxis
                       allowDecimals={false}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#64748B', fontSize: 10 }}
+                      tick={{ fill: tickColor, fontSize: 10 }}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#0D1526',
-                        border: '1px solid rgba(255,255,255,0.12)',
-                        borderRadius: '0.75rem',
-                        fontSize: '12px',
-                        color: '#F1F5F9',
-                      }}
-                    />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Area
                       type="monotone"
                       dataKey="completed"
@@ -353,12 +352,12 @@ export function AnalyticsPage() {
             </Card>
 
             <Card padding="lg">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Tasks by Category
               </h2>
 
               {data.tasks.byCategory.length === 0 ? (
-                <p className="mt-8 text-center text-xs text-slate-500">No tasks yet.</p>
+                <p className="mt-8 text-center text-xs text-ink-muted">No tasks yet.</p>
               ) : (
                 <>
                   <div
@@ -383,22 +382,14 @@ export function AnalyticsPage() {
                             />
                           ))}
                         </Pie>
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#0D1526',
-                            border: '1px solid rgba(255,255,255,0.12)',
-                            borderRadius: '0.75rem',
-                            fontSize: '12px',
-                            color: '#F1F5F9',
-                          }}
-                        />
+                        <Tooltip contentStyle={tooltipStyle} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
 
                   <div className="mt-2 flex flex-wrap justify-center gap-3">
                     {data.tasks.byCategory.map((item, idx) => (
-                      <div key={item.category} className="flex items-center gap-1.5 text-xs text-slate-300">
+                      <div key={item.category} className="flex items-center gap-1.5 text-xs text-ink-muted">
                         <span
                           className="h-2.5 w-2.5 rounded-full"
                           style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
@@ -418,25 +409,25 @@ export function AnalyticsPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card padding="lg">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   Goal Progress
                 </h2>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-ink-muted">
                   Avg {data.goals.completionPercentage}% · {data.goals.atRiskCount} at risk
                 </span>
               </div>
 
               <div className="mt-4 space-y-3.5">
                 {data.goals.items.length === 0 ? (
-                  <p className="text-xs text-slate-500">No goals created yet.</p>
+                  <p className="text-xs text-ink-muted">No goals created yet.</p>
                 ) : (
                   data.goals.items.map((g) => (
                     <div key={g.id} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="truncate font-medium text-slate-200">{g.title}</span>
-                        <span className="font-semibold text-white">{g.progress}%</span>
+                        <span className="truncate font-medium text-ink">{g.title}</span>
+                        <span className="font-semibold text-ink">{g.progress}%</span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-elevated">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-accent-teal to-accent-blue"
                           style={{ width: `${g.progress}%` }}
@@ -451,7 +442,7 @@ export function AnalyticsPage() {
             <Card padding="lg">
               <div className="flex items-center gap-2">
                 <Lightbulb className="h-4 w-4 text-accent-coral" />
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   Insights
                 </h2>
               </div>
@@ -460,7 +451,7 @@ export function AnalyticsPage() {
                 {data.insights.map((insight, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 text-xs leading-relaxed text-slate-200"
+                    className="flex items-start gap-2.5 rounded-xl border border-border-subtle bg-surface-elevated px-3.5 py-2.5 text-xs leading-relaxed text-ink"
                   >
                     <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-teal" />
                     <span>{insight}</span>
