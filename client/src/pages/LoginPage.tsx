@@ -51,15 +51,15 @@ export function LoginPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-blue to-accent-purple shadow-glow">
             <Sparkles className="h-6 w-6 text-white" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-bold text-white">
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink">
             Welcome back to LifeOS
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Sign in to your personal AI operating system
           </p>
         </div>
 
-        <Card padding="lg" className="border-white/[0.08]">
+        <Card padding="lg" className="border-border-subtle">
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {error && (
               <div
@@ -73,7 +73,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-email"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Email
               </label>
@@ -84,14 +84,14 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="demo@lifeos.dev"
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+                className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
               />
             </div>
 
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Password
               </label>
@@ -102,7 +102,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/[0.08] bg-canvas/75 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
+                className="mt-1.5 h-10 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-blue/50 focus:outline-none focus:ring-2 focus:ring-accent-blue/25"
               />
             </div>
 
