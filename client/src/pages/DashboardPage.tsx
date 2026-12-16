@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BookOpen, Inbox, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   AiHeroCard,
+  BriefingCard,
   CalendarCard,
   GoalsCard,
   HabitCard,
@@ -10,10 +12,9 @@ import {
   ProductivityCard,
   TaskListCard,
 } from '../components/dashboard';
+import type { ScheduledTaskItem } from '../components/dashboard/CalendarCard';
 import { Button, Card } from '../components/ui';
 import {
-  CALENDAR_DAYS,
-  CALENDAR_TIMELINE,
   INTEGRATIONS_DATA,
   type GoalItem,
   type GoalStatTile,
@@ -41,6 +42,9 @@ interface ApiGoal {
 interface DashboardResponse {
   todayTasks: ApiTask[];
   tomorrowTasks: ApiTask[];
+  scheduledTasks: ScheduledTaskItem[];
+  notesCount: number;
+  pendingActionsCount: number;
   goals: ApiGoal[];
   goalStats: GoalStatTile[];
   habitSummary: {
@@ -103,18 +107,18 @@ function DashboardSkeleton() {
     <div className="mx-auto max-w-7xl animate-pulse">
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <div className="h-[420px] rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-[420px] rounded-2xl border border-border-subtle bg-surface" />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="h-72 rounded-2xl border border-white/[0.08] bg-surface" />
-            <div className="h-72 rounded-2xl border border-white/[0.08] bg-surface" />
+            <div className="h-72 rounded-2xl border border-border-subtle bg-surface" />
+            <div className="h-72 rounded-2xl border border-border-subtle bg-surface" />
           </div>
-          <div className="h-64 rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-64 rounded-2xl border border-border-subtle bg-surface" />
         </div>
         <div className="space-y-6">
-          <div className="h-44 rounded-2xl border border-white/[0.08] bg-surface" />
-          <div className="h-80 rounded-2xl border border-white/[0.08] bg-surface" />
-          <div className="h-52 rounded-2xl border border-white/[0.08] bg-surface" />
-          <div className="h-48 rounded-2xl border border-white/[0.08] bg-surface" />
+          <div className="h-44 rounded-2xl border border-border-subtle bg-surface" />
+          <div className="h-80 rounded-2xl border border-border-subtle bg-surface" />
+          <div className="h-52 rounded-2xl border border-border-subtle bg-surface" />
+          <div className="h-48 rounded-2xl border border-border-subtle bg-surface" />
         </div>
       </div>
     </div>
@@ -173,10 +177,10 @@ export function DashboardPage() {
       <div className="mx-auto max-w-2xl py-12">
         <Card padding="lg" className="border-accent-coral/35 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-accent-coral" />
-          <h2 className="mt-3 font-display text-lg font-semibold text-white">
+          <h2 className="mt-3 font-display text-lg font-semibold text-ink">
             Failed to load dashboard
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             {error instanceof Error ? error.message : 'Something went wrong.'}
           </p>
           <Button
@@ -206,10 +210,14 @@ export function DashboardPage() {
     >
       {/* 3-Column Desktop Grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* Left + Center (AI Hero, Tasks, Goals) */}
+        {/* Left + Center (AI Hero, Briefing, Tasks, Goals) */}
         <div className="space-y-6 xl:col-span-2">
           <motion.div variants={itemVariants}>
             <AiHeroCard />
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <BriefingCard />
           </motion.div>
 
           <motion.div
@@ -235,14 +243,46 @@ export function DashboardPage() {
           </motion.div>
         </div>
 
-        {/* Right Column (Integrations, Calendar, Habit, Productivity) */}
+        {/* Right Column (Shortcut Tiles, Integrations, Calendar, Habit, Productivity) */}
         <div className="space-y-6">
+          <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3">
+            <Link
+              to="/second-brain"
+              className="group flex flex-col justify-between rounded-2xl bg-[#9FE2BF] p-4 text-[#0F2419] transition-transform hover:scale-[1.01]"
+            >
+              <div className="flex items-center justify-between">
+                <BookOpen className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <div className="mt-4">
+                <p className="font-display text-sm font-bold">My Notes</p>
+                <p className="text-xs font-medium opacity-80">{data.notesCount} notes</p>
+              </div>
+            </Link>
+
+            <Link
+              to="/ai-assistant"
+              className="group flex flex-col justify-between rounded-2xl bg-[#B8D4F5] p-4 text-[#0F1E36] transition-transform hover:scale-[1.01]"
+            >
+              <div className="flex items-center justify-between">
+                <Inbox className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <div className="mt-4">
+                <p className="font-display text-sm font-bold">
+                  {data.pendingActionsCount} Requests
+                </p>
+                <p className="text-xs font-medium opacity-80">Review pending</p>
+              </div>
+            </Link>
+          </motion.div>
+
           <motion.div variants={itemVariants}>
             <IntegrationsCard integrations={INTEGRATIONS_DATA} />
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <CalendarCard days={CALENDAR_DAYS} timeline={CALENDAR_TIMELINE} />
+            <CalendarCard scheduledTasks={data.scheduledTasks ?? []} />
           </motion.div>
 
           <motion.div variants={itemVariants}>
