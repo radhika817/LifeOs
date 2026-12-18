@@ -126,6 +126,69 @@ User Message -> [Conversation Memory] -> [Orchestrator] -> [Memory Prefetch]
 
 See [docs/DEPLOYMENT.md](file:///home/radhika/Programming/lifeos/docs/DEPLOYMENT.md) for the step-by-step **Vercel** + **Render Blueprint** (`render.yaml`) deployment guide.
 
+## MCP Server
+
+The `/mcp-server` package exposes LifeOS to MCP clients (**Claude Desktop**, **Antigravity**, **MCP Inspector**) over `stdio` (default) or `StreamableHTTPServerTransport` (`MCP_TRANSPORT=http`).
+
+### Safety Model
+- **Read tools** return data wrapped in `<lifeos_data>` delimiters and are marked as untrusted user data.
+- **Propose tools** never modify tasks, goals, habits, notes, or memories directly. They create `pending` rows in `agent_actions` (`source = 'mcp'`) that appear with a **`via MCP`** badge in LifeOS for explicit user confirmation.
+
+### Security Notes
+- **Token storage**: API tokens use the format `lifeos_` + 32 random base64url bytes. Only the **SHA-256 hash** and 8-character `prefix` are stored in `api_tokens`; the secret is shown once at creation.
+- **Scopes**: Tokens support `read` and `propose` scopes. A `read`-only token receives `403` on any `/api/mcp/propose/*` endpoint.
+- **Rotation & limits**: Create, inspect (`last_used_at`), and revoke tokens anytime in **Settings → API Tokens & MCP**. Requests are rate-limited per token (`60 req/min`).
+
+### Setup & Claude Desktop Config
+
+```bash
+npm install --prefix mcp-server
+npm run build --prefix mcp-server
+```
+
+Add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "lifeos": {
+      "command": "node",
+      "args": ["/path/to/lifeos/mcp-server/dist/src/index.js"],
+      "env": {
+        "LIFEOS_API_URL": "http://localhost:5000",
+        "LIFEOS_API_TOKEN": "lifeos_your_token_here"
+      }
+    }
+  }
+}
+```
+
+### Exposed Tools, Resources & Prompts
+
+| Tool | Scope | Purpose |
+| --- | --- | --- |
+| `get_today_summary` | `read` | Today's tasks, tomorrow count, top goals, habit status |
+| `list_tasks` | `read` | Filter tasks by date range, status, category, limit |
+| `list_goals` | `read` | List goals with milestones and progress |
+| `list_habits` | `read` | List habits with streaks and today status |
+| `search_notes` | `read` | Semantic note search with keyword fallback |
+| `get_note` | `read` | Fetch a single note by ID (capped with `truncated` flag) |
+| `list_memories` | `read` | List saved facts and preferences |
+| `get_analytics` | `read` | Weekly or monthly analytics & consistency breakdown |
+| `get_briefing` | `read` | Cached daily morning briefing |
+| `list_pending_actions` | `read` | List pending proposals awaiting confirmation |
+| `propose_create_task` | `propose` | Propose creating a task |
+| `propose_update_task` | `propose` | Propose updating task fields |
+| `propose_reschedule_tasks` | `propose` | Propose rescheduling tasks |
+| `propose_complete_task` | `propose` | Propose marking a task complete |
+| `propose_create_goal` | `propose` | Propose creating a goal with milestones |
+| `propose_log_habit` | `propose` | Propose logging a habit completion |
+| `propose_save_note` | `propose` | Propose saving a Second Brain note |
+| `propose_save_memory` | `propose` | Propose saving a durable memory |
+
+- **Resources**: `lifeos://today`, `lifeos://goals`, `lifeos://habits`, `lifeos://notes/{id}`
+- **Prompts**: `plan_my_day`, `weekly_review`, `break_down_goal`, `study_plan`
+
 ## Screenshots
 
 ### Light Mode (`docs/screenshots/light/`)
