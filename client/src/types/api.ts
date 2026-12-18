@@ -158,17 +158,17 @@ export interface ApiAgentAction {
   user_id: string;
   agent_name: string;
   action_type:
-  | 'create_task'
-  | 'update_task'
-  | 'reschedule_tasks'
-  | 'delete_task'
-  | 'create_goal'
-  | 'add_milestones'
-  | 'update_goal'
-  | 'save_memory'
-  | 'complete_task'
-  | 'log_habit'
-  | 'save_note';
+    | 'create_task'
+    | 'update_task'
+    | 'reschedule_tasks'
+    | 'delete_task'
+    | 'create_goal'
+    | 'add_milestones'
+    | 'update_goal'
+    | 'save_memory'
+    | 'complete_task'
+    | 'log_habit'
+    | 'save_note';
   summary: string | null;
   conversation_id: string | null;
   payload: Record<string, unknown>;
@@ -230,13 +230,13 @@ export interface UserSettings {
   briefing_time: string;
   weekly_review_enabled: boolean;
   weekly_review_day:
-  | 'Sunday'
-  | 'Monday'
-  | 'Tuesday'
-  | 'Wednesday'
-  | 'Thursday'
-  | 'Friday'
-  | 'Saturday';
+    | 'Sunday'
+    | 'Monday'
+    | 'Tuesday'
+    | 'Wednesday'
+    | 'Thursday'
+    | 'Friday'
+    | 'Saturday';
   weekly_review_time: string;
   reminders_enabled: boolean;
   reminder_lead_minutes: number;

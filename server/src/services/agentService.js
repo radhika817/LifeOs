@@ -383,7 +383,7 @@ export async function applyActionInTransaction(client, userId, actionId) {
       [userId, parsed.content, parsed.kind, parsed.source_note_id ?? null]
     );
     // Trigger background embedding asynchronously if available
-    createMemory(userId, { content: parsed.content, kind: parsed.kind }).catch(() => { });
+    createMemory(userId, { content: parsed.content, kind: parsed.kind }).catch(() => {});
     result = { memory };
   } else if (action.action_type === 'complete_task') {
     const parsed = completeTaskActionSchema.parse(action.payload);
@@ -667,14 +667,16 @@ export async function getMorningBriefing(userId, forceRefresh = false) {
   const bullets = [
     {
       id: 'b1',
-      text: `${highPriorityToday.length} high-priority deadline${highPriorityToday.length === 1 ? '' : 's'
-        } today`,
+      text: `${highPriorityToday.length} high-priority deadline${
+        highPriorityToday.length === 1 ? '' : 's'
+      } today`,
       tone: 'coral',
     },
     {
       id: 'b2',
-      text: `${pendingToday.length} pending task${pendingToday.length === 1 ? '' : 's'
-        } remaining today`,
+      text: `${pendingToday.length} pending task${
+        pendingToday.length === 1 ? '' : 's'
+      } remaining today`,
       tone: 'blue',
     },
     {
