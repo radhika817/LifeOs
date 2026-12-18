@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge, Button, Card, Modal, ThemeSwitcher } from '../components/ui';
+import { ApiTokensSection } from '../components/settings/ApiTokensSection';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../lib/api';
@@ -114,6 +115,32 @@ export function SettingsPage() {
       queryClient.invalidateQueries({ queryKey: ['memories'] });
       showToast('Memory deleted', 'success');
     },
+  });
+
+  const confirmActionMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/agent/actions/${id}/confirm`, { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agent-actions-audit'] });
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      queryClient.invalidateQueries({ queryKey: ['habits'] });
+      queryClient.invalidateQueries({ queryKey: ['notes'] });
+      queryClient.invalidateQueries({ queryKey: ['memories'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      showToast('Action applied', 'success');
+    },
+    onError: () => showToast('Failed to apply action', 'error'),
+  });
+
+  const rejectActionMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/agent/actions/${id}/reject`, { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['agent-actions-audit'] });
+      showToast('Action rejected', 'info');
+    },
+    onError: () => showToast('Failed to reject action', 'error'),
   });
 
   const clearHistoryMutation = useMutation({
@@ -493,6 +520,9 @@ export function SettingsPage() {
                     <span className="text-xs font-semibold capitalize text-accent-purple">
                       {action.agent_name}
                     </span>
+                    {action.source === 'mcp' && (
+                      <Badge variant="blue">via MCP</Badge>
+                    )}
                     <span className="text-sm font-medium text-ink">
                       {action.summary || action.action_type}
                     </span>
@@ -506,16 +536,41 @@ export function SettingsPage() {
                   </p>
                 </div>
 
-                <Badge variant={statusBadgeVariant[action.status] ?? 'neutral'} className="shrink-0">
-                  {action.status === 'applied' && <CheckCircle2 className="h-3 w-3" />}
-                  {action.status === 'rejected' && <XCircle className="h-3 w-3" />}
-                  {action.status}
-                </Badge>
+                <div className="flex shrink-0 items-center gap-2">
+                  {action.status === 'pending' && (
+                    <>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={confirmActionMutation.isPending || rejectActionMutation.isPending}
+                        onClick={() => confirmActionMutation.mutate(action.id)}
+                      >
+                        Confirm
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={confirmActionMutation.isPending || rejectActionMutation.isPending}
+                        onClick={() => rejectActionMutation.mutate(action.id)}
+                      >
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                  <Badge variant={statusBadgeVariant[action.status] ?? 'neutral'} className="shrink-0">
+                    {action.status === 'applied' && <CheckCircle2 className="h-3 w-3" />}
+                    {action.status === 'rejected' && <XCircle className="h-3 w-3" />}
+                    {action.status}
+                  </Badge>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </Card>
+
+      {/* 5. API Tokens & MCP */}
+      <ApiTokensSection />
 
       {/* Delete All Agent History Modal */}
       <Modal

@@ -17,6 +17,8 @@ import internalRoutes from './src/routes/internalRoutes.js';
 import notificationRoutes from './src/routes/notificationRoutes.js';
 import settingsRoutes from './src/routes/settingsRoutes.js';
 import jobsRoutes from './src/routes/jobsRoutes.js';
+import tokenRoutes from './src/routes/tokenRoutes.js';
+import mcpRoutes from './src/routes/mcpRoutes.js';
 
 dotenv.config();
 
@@ -78,6 +80,8 @@ app.use('/internal', internalRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/jobs', jobsRoutes);
+app.use('/api/tokens', tokenRoutes);
+app.use('/api/mcp', mcpRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' });

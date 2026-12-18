@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { query } from '../db/pool.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { verifyApiToken } from '../services/tokenService.js';
 
 function getInternalSecret() {
   return process.env.INTERNAL_JWT_SECRET || `${process.env.JWT_SECRET}_internal`;
@@ -88,3 +89,23 @@ export const requireInternalToken = asyncHandler(async (req, _res, next) => {
   req.user = rows[0];
   next();
 });
+
+export function requireApiToken(requiredScope) {
+  return asyncHandler(async (req, _res, next) => {
+    const header = req.headers.authorization;
+    if (!header || !header.startsWith('Bearer ')) {
+      throw new AppError('API token required', 401);
+    }
+
+    const rawToken = header.slice('Bearer '.length).trim();
+    const { token, user } = await verifyApiToken(rawToken);
+
+    if (requiredScope && !token.scopes.includes(requiredScope)) {
+      throw new AppError(`Token lacks '${requiredScope}' scope`, 403);
+    }
+
+    req.apiToken = token;
+    req.user = user;
+    next();
+  });
+}

@@ -98,13 +98,28 @@ const saveMemoryActionSchema = z.object({
   source_note_id: z.string().uuid().nullable().optional(),
 });
 
+const completeTaskActionSchema = z.object({
+  task_id: z.string().uuid(),
+});
+
+const logHabitActionSchema = z.object({
+  habit_id: z.string().uuid(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+
+const saveNoteActionSchema = z.object({
+  title: z.string().trim().min(1).max(250),
+  content: z.string().max(20000).optional().default(''),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).optional().default([]),
+});
+
 export async function createPendingAction(userId, data) {
   const {
     rows: [action],
   } = await query(
-    `INSERT INTO agent_actions (user_id, agent_name, action_type, summary, conversation_id, payload, status)
-     VALUES ($1, $2, $3, $4, $5, $6::jsonb, 'pending')
-     RETURNING id, user_id, agent_name, action_type, summary, conversation_id, payload, status, created_at`,
+    `INSERT INTO agent_actions (user_id, agent_name, action_type, summary, conversation_id, payload, status, source)
+     VALUES ($1, $2, $3, $4, $5, $6::jsonb, 'pending', $7)
+     RETURNING id, user_id, agent_name, action_type, summary, conversation_id, payload, status, source, created_at`,
     [
       userId,
       data.agent_name,
@@ -112,6 +127,7 @@ export async function createPendingAction(userId, data) {
       data.summary ?? null,
       data.conversation_id ?? null,
       JSON.stringify(data.payload ?? {}),
+      data.source ?? 'agent',
     ]
   );
 
@@ -128,7 +144,7 @@ export async function listActions(userId, status) {
 
   const { rows } = await query(
     `SELECT id, user_id, agent_name, action_type, summary, conversation_id,
-            payload, status, created_at, resolved_at
+            payload, status, source, created_at, resolved_at
      FROM agent_actions
      WHERE ${where}
      ORDER BY created_at DESC
@@ -367,8 +383,49 @@ export async function applyActionInTransaction(client, userId, actionId) {
       [userId, parsed.content, parsed.kind, parsed.source_note_id ?? null]
     );
     // Trigger background embedding asynchronously if available
-    createMemory(userId, { content: parsed.content, kind: parsed.kind }).catch(() => {});
+    createMemory(userId, { content: parsed.content, kind: parsed.kind }).catch(() => { });
     result = { memory };
+  } else if (action.action_type === 'complete_task') {
+    const parsed = completeTaskActionSchema.parse(action.payload);
+    const { rows: updated } = await client.query(
+      `UPDATE tasks
+       SET status = 'done', updated_at = NOW()
+       WHERE id = $1 AND user_id = $2
+       RETURNING id, title, status`,
+      [parsed.task_id, userId]
+    );
+    if (updated.length === 0) throw new AppError('Target task not found', 404);
+    result = { task: updated[0] };
+  } else if (action.action_type === 'log_habit') {
+    const parsed = logHabitActionSchema.parse(action.payload);
+    const habitCheck = await client.query(
+      'SELECT id FROM habits WHERE id = $1 AND user_id = $2',
+      [parsed.habit_id, userId]
+    );
+    if (habitCheck.rows.length === 0) throw new AppError('Target habit not found', 404);
+    const logDate = parsed.date ?? new Date().toISOString().slice(0, 10);
+    const {
+      rows: [log],
+    } = await client.query(
+      `INSERT INTO habit_logs (user_id, habit_id, log_date, completed)
+       VALUES ($1, $2, $3, TRUE)
+       ON CONFLICT (habit_id, log_date)
+       DO UPDATE SET completed = TRUE, updated_at = NOW()
+       RETURNING id, habit_id, to_char(log_date, 'YYYY-MM-DD') AS log_date, completed`,
+      [userId, parsed.habit_id, logDate]
+    );
+    result = { habit_log: log };
+  } else if (action.action_type === 'save_note') {
+    const parsed = saveNoteActionSchema.parse(action.payload);
+    const {
+      rows: [note],
+    } = await client.query(
+      `INSERT INTO notes (user_id, title, content, tags, pinned, source_type)
+       VALUES ($1, $2, $3, $4::text[], FALSE, 'note')
+       RETURNING id, title, content, tags, created_at`,
+      [userId, parsed.title, parsed.content, parsed.tags]
+    );
+    result = { note };
   } else {
     throw new AppError(`Unsupported action type: ${action.action_type}`, 400);
   }
@@ -379,7 +436,7 @@ export async function applyActionInTransaction(client, userId, actionId) {
     `UPDATE agent_actions
      SET status = 'applied', resolved_at = NOW(), updated_at = NOW()
      WHERE id = $1 AND user_id = $2
-     RETURNING id, agent_name, action_type, summary, conversation_id, payload, status, created_at, resolved_at`,
+     RETURNING id, agent_name, action_type, summary, conversation_id, payload, status, source, created_at, resolved_at`,
     [actionId, userId]
   );
 
@@ -610,16 +667,14 @@ export async function getMorningBriefing(userId, forceRefresh = false) {
   const bullets = [
     {
       id: 'b1',
-      text: `${highPriorityToday.length} high-priority deadline${
-        highPriorityToday.length === 1 ? '' : 's'
-      } today`,
+      text: `${highPriorityToday.length} high-priority deadline${highPriorityToday.length === 1 ? '' : 's'
+        } today`,
       tone: 'coral',
     },
     {
       id: 'b2',
-      text: `${pendingToday.length} pending task${
-        pendingToday.length === 1 ? '' : 's'
-      } remaining today`,
+      text: `${pendingToday.length} pending task${pendingToday.length === 1 ? '' : 's'
+        } remaining today`,
       tone: 'blue',
     },
     {

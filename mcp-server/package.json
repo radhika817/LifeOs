@@ -1,0 +1,26 @@
+{
+  "name": "lifeos-mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) server for LifeOS",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "bin": {
+    "lifeos-mcp": "dist/src/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/src/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.24.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
+

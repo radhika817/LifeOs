@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -29,5 +29,14 @@ export const urlFetchLimiter = rateLimit({
   max: 15,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many URL fetch requests. Please try again shortly.' },
+  message: { error: 'Too many URL fetch requests. Please retry shortly.' },
+});
+
+export const mcpTokenLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  keyGenerator: (req) => req.apiToken?.id || ipKeyGenerator(req.ip || ''),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Rate limit reached, retry later.' },
 });

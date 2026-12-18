@@ -93,6 +93,9 @@ export function ActionProposalCard({
                   <Badge variant={isMemory ? 'purple' : 'neutral'}>
                     {action.action_type.replace('_', ' ')}
                   </Badge>
+                  {action.source === 'mcp' && (
+                    <Badge variant="blue">via MCP</Badge>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
