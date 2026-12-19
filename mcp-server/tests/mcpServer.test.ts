@@ -64,8 +64,9 @@ test('MCP server lists tools/resources/prompts, reads seed data, and proposes ac
     assert.ok(toolNames.includes('get_analytics'));
     assert.ok(toolNames.includes('get_briefing'));
     assert.ok(toolNames.includes('list_pending_actions'));
+    assert.ok(toolNames.includes('get_free_time'));
     assert.ok(toolNames.includes('propose_create_task'));
-    assert.equal(toolNames.length, 18);
+    assert.equal(toolNames.length, 19);
 
     const resourcesRes = await mcpClient.listResources();
     const resourceUris = resourcesRes.resources.map((r) => r.uri);
@@ -86,6 +87,7 @@ test('MCP server lists tools/resources/prompts, reads seed data, and proposes ac
     for (const toolName of [
       'get_today_summary',
       'list_tasks',
+      'get_free_time',
       'list_goals',
       'list_habits',
       'list_memories',
