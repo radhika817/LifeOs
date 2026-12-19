@@ -143,7 +143,7 @@ export async function getTokenActivity(userId, tokenId, { limit = 50, offset = 0
     [tokenId, userId, limit, offset]
   );
 
-  return { token: tokens[0], activity };
+  return { token: tokens[0], activity, calls_today: tokens[0].calls_today ?? 0 };
 }
 
 /**
