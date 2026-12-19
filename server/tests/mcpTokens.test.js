@@ -8,6 +8,8 @@ import {
   verifyApiToken,
 } from '../src/services/tokenService.js';
 import { applyActionInTransaction } from '../src/services/agentService.js';
+import { sanitizeInputSummary } from '../src/services/mcpAuditService.js';
+import { computeFreeTimeSlots } from '../src/services/mcpScheduleService.js';
 
 test('token generation uses lifeos_ prefix and SHA-256 hash matches', () => {
   const raw = generateRawApiToken();
@@ -245,4 +247,90 @@ test('propose_create_task only creates pending action and confirmation applies i
   assert.equal(taskInserted, true);
   assert.equal(outcome.action.status, 'applied');
   assert.equal(outcome.action.source, 'mcp');
+});
+
+test('verifyApiToken rejects when mcp_enabled is false', async () => {
+  const raw = generateRawApiToken();
+  await assert.rejects(
+    () =>
+      verifyApiToken(raw, {
+        queryFn: async () => ({
+          rows: [
+            {
+              token_id: 'tok-disabled',
+              user_id: 'user-a',
+              scopes: ['read'],
+              revoked_at: null,
+              expires_at: null,
+              mcp_enabled: false,
+            },
+          ],
+        }),
+      }),
+    (err) => err.statusCode === 403 && /disabled/i.test(err.message)
+  );
+});
+
+test('sanitizeInputSummary redacts note content, task notes, tokens, and caps at 500 chars', () => {
+  const rawToken = generateRawApiToken();
+  const summary = sanitizeInputSummary(
+    { q: 'hello' },
+    {
+      title: 'My Note',
+      content: 'Super secret raw note content that must not be stored',
+      notes: 'Private task notes',
+      extra: `leaked ${rawToken} here`,
+      longField: 'x'.repeat(800),
+    }
+  );
+  assert.ok(summary);
+  assert.ok(summary.length <= 500);
+  assert.ok(!summary.includes('Super secret raw note content'));
+  assert.ok(!summary.includes('Private task notes'));
+  assert.ok(!summary.includes(rawToken));
+});
+
+test('computeFreeTimeSlots finds gaps within working hours and ignores done tasks', () => {
+  const result = computeFreeTimeSlots({
+    date: '2026-12-20',
+    minMinutes: 30,
+    workingHoursStart: '09:00',
+    workingHoursEnd: '17:00',
+    timezone: 'Asia/Kolkata',
+    tasks: [
+      {
+        title: 'Morning Sync',
+        status: 'todo',
+        scheduled_start: '2026-12-20T10:00:00+05:30',
+        scheduled_end: '2026-12-20T11:30:00+05:30',
+      },
+      {
+        title: 'Overlapping Call',
+        status: 'in_progress',
+        scheduled_start: '2026-12-20T11:00:00+05:30',
+        scheduled_end: '2026-12-20T12:00:00+05:30',
+      },
+      {
+        title: 'Short Break',
+        status: 'todo',
+        scheduled_start: '2026-12-20T12:15:00+05:30',
+        scheduled_end: '2026-12-20T13:00:00+05:30',
+      },
+      {
+        title: 'Completed Task (ignored)',
+        status: 'done',
+        scheduled_start: '2026-12-20T14:00:00+05:30',
+        scheduled_end: '2026-12-20T16:00:00+05:30',
+      },
+    ],
+  });
+
+  // 12:00-12:15 is only 15 mins (< 30 min_minutes), so it should be excluded
+  assert.deepEqual(
+    result.free_slots.map((s) => `${s.start}-${s.end}`),
+    ['09:00-10:00', '13:00-17:00']
+  );
+  assert.equal(result.free_slots[0].duration_minutes, 60);
+  assert.equal(result.free_slots[1].duration_minutes, 240);
+  assert.equal(result.free_slots[0].start_iso, '2026-12-20T09:00:00+05:30');
 });

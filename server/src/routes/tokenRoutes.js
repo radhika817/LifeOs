@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
   createApiToken,
+  getTokenActivity,
   listApiTokens,
   revokeApiToken,
   VALID_TOKEN_SCOPES,
@@ -48,6 +49,21 @@ router.post(
       token,
       secret: rawToken,
     });
+  })
+);
+
+router.get(
+  '/:id/activity',
+  asyncHandler(async (req, res) => {
+    const { id } = tokenIdSchema.parse(req.params);
+    const { limit, offset } = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(100).optional().default(50),
+        offset: z.coerce.number().int().min(0).optional().default(0),
+      })
+      .parse(req.query);
+    const data = await getTokenActivity(req.user.id, id, { limit, offset });
+    res.json(data);
   })
 );
 

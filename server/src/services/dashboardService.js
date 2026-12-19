@@ -1,12 +1,8 @@
 import { query } from '../db/pool.js';
+import { addDaysToDateStr, getLocalTimeParts } from '../jobs/timezone.js';
 import { listGoals } from './goalService.js';
 import { listHabits } from './habitService.js';
-
-function getDateStr(offsetDays) {
-  const now = new Date();
-  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offsetDays));
-  return d.toISOString().slice(0, 10);
-}
+import { getUserSettings } from './settingsService.js';
 
 function formatDayLabel(dateStr) {
   const d = new Date(`${dateStr}T00:00:00Z`);
@@ -16,8 +12,10 @@ function formatDayLabel(dateStr) {
 }
 
 export async function getDashboardSummary(userId) {
-  const todayStr = getDateStr(0);
-  const tomorrowStr = getDateStr(1);
+  const settings = await getUserSettings(userId);
+  const timezone = settings.timezone || 'Asia/Kolkata';
+  const todayStr = getLocalTimeParts(new Date(), timezone).dateStr;
+  const tomorrowStr = addDaysToDateStr(todayStr, 1);
 
   const [tasksRes, allGoals, habits, completedWeekRes, scheduledRes, notesCountRes, pendingActRes] = await Promise.all([
     query(
@@ -67,7 +65,7 @@ export async function getDashboardSummary(userId) {
   const topGoals = allGoals.slice(0, 3);
 
   // Habit 7-day summary across all active habits
-  const weeklyDates = Array.from({ length: 7 }, (_, i) => getDateStr(i - 6));
+  const weeklyDates = Array.from({ length: 7 }, (_, i) => addDaysToDateStr(todayStr, i - 6));
   const weekly = weeklyDates.map((dateStr, idx) => {
     if (habits.length === 0) {
       return { day: formatDayLabel(dateStr), rate: 0, active: idx === 6 };

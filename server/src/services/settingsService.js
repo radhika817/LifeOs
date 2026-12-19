@@ -12,7 +12,7 @@ export async function getUserSettings(userId) {
             weekly_review_day, weekly_review_time, reminders_enabled,
             reminder_lead_minutes, carry_over_enabled,
             quiet_hours_start, quiet_hours_end, ai_use_notes_context, theme,
-            created_at, updated_at
+            mcp_enabled, created_at, updated_at
      FROM user_settings
      WHERE user_id = $1`,
     [userId]
@@ -40,6 +40,7 @@ export async function updateUserSettings(userId, data) {
     'quiet_hours_end',
     'ai_use_notes_context',
     'theme',
+    'mcp_enabled',
   ];
 
   const fields = [];
@@ -65,7 +66,7 @@ export async function updateUserSettings(userId, data) {
                weekly_review_day, weekly_review_time, reminders_enabled,
                reminder_lead_minutes, carry_over_enabled,
                quiet_hours_start, quiet_hours_end, ai_use_notes_context, theme,
-               created_at, updated_at`,
+               mcp_enabled, created_at, updated_at`,
     params
   );
 

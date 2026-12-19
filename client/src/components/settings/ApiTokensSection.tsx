@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, KeyRound, Plus, Trash2, AlertTriangle } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  Check,
+  Copy,
+  KeyRound,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { apiFetch } from '../../lib/api';
-import { Badge, Button, Card } from '../ui';
+import { Badge, Button, Card, Modal } from '../ui';
 import { useToast } from '../../context/ToastContext';
 
 export interface ApiTokenItem {
@@ -14,6 +22,22 @@ export interface ApiTokenItem {
   expires_at: string | null;
   revoked_at: string | null;
   created_at: string;
+  calls_today?: number;
+}
+
+interface McpAuditEntry {
+  id: string;
+  tool_name: string;
+  scope_used: string;
+  status: 'ok' | 'denied' | 'error';
+  duration_ms: number;
+  input_summary: string | null;
+  created_at: string;
+}
+
+interface ApiTokensSectionProps {
+  mcpEnabled?: boolean;
+  onToggleMcpEnabled?: (enabled: boolean) => void;
 }
 
 const CLAUDE_CONFIG_SNIPPET = `{
@@ -29,7 +53,16 @@ const CLAUDE_CONFIG_SNIPPET = `{
   }
 }`;
 
-export function ApiTokensSection() {
+const auditStatusVariant: Record<McpAuditEntry['status'], 'mint' | 'coral' | 'purple'> = {
+  ok: 'mint',
+  denied: 'coral',
+  error: 'purple',
+};
+
+export function ApiTokensSection({
+  mcpEnabled = true,
+  onToggleMcpEnabled,
+}: ApiTokensSectionProps) {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
@@ -40,12 +73,24 @@ export function ApiTokensSection() {
   const [newSecret, setNewSecret] = useState<string | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedConfig, setCopiedConfig] = useState(false);
+  const [activityTokenId, setActivityTokenId] = useState<string | null>(null);
 
   const { data: tokens = [], isLoading } = useQuery({
     queryKey: ['api-tokens'],
     queryFn: async () => {
       const data = await apiFetch<{ tokens: ApiTokenItem[] }>('/api/tokens');
       return data.tokens;
+    },
+  });
+
+  const { data: activityData, isLoading: activityLoading } = useQuery({
+    queryKey: ['api-token-activity', activityTokenId],
+    enabled: Boolean(activityTokenId),
+    queryFn: async () => {
+      return apiFetch<{
+        token: { id: string; name: string; prefix: string; last_used_at: string | null; calls_today: number };
+        activity: McpAuditEntry[];
+      }>(`/api/tokens/${activityTokenId}/activity?limit=50`);
     },
   });
 
@@ -109,22 +154,43 @@ export function ApiTokensSection() {
 
   return (
     <Card padding="lg" className="space-y-4">
-      <div className="flex items-center gap-2">
-        <KeyRound className="h-4 w-4 text-accent-teal" />
-        <div>
-          <h2 className="font-display text-base font-semibold text-ink">
-            API Tokens & MCP
-          </h2>
-          <p className="text-xs text-ink-muted">
-            Connect Claude Desktop, Antigravity, or MCP Inspector. Write tools only propose actions for your confirmation.
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-4 w-4 text-accent-teal" />
+          <div>
+            <h2 className="font-display text-base font-semibold text-ink">
+              API Tokens & MCP
+            </h2>
+            <p className="text-xs text-ink-muted">
+              Connect Claude Desktop, Antigravity, or MCP Inspector. Write tools only propose actions for your confirmation.
+            </p>
+          </div>
         </div>
+
+        {onToggleMcpEnabled && (
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink">
+            <input
+              type="checkbox"
+              aria-label="Enable MCP access"
+              checked={mcpEnabled}
+              onChange={(e) => onToggleMcpEnabled(e.target.checked)}
+              className="h-4 w-4 accent-accent-teal"
+            />
+            MCP enabled
+          </label>
+        )}
       </div>
+
+      {!mcpEnabled && (
+        <div className="rounded-xl border border-status-warning/40 bg-status-warning/10 px-3 py-2 text-xs text-status-warning">
+          MCP access is currently disabled. All external API tokens will be rejected until re-enabled.
+        </div>
+      )}
 
       {newSecret && (
         <div
           role="alert"
-          className="rounded-xl border border-status-warning/40 bg-status-warning/10 p-3.5 space-y-2"
+          className="space-y-2 rounded-xl border border-status-warning/40 bg-status-warning/10 p-3.5"
         >
           <div className="flex items-center gap-2 text-xs font-semibold text-status-warning">
             <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -234,21 +300,32 @@ export function ApiTokensSection() {
                 </div>
                 <p className="text-[11px] text-ink-muted">
                   Last used: {t.last_used_at ? new Date(t.last_used_at).toLocaleString() : 'Never'}
+                  {' · '}Calls today: {t.calls_today ?? 0}
                   {t.expires_at ? ` · Expires ${new Date(t.expires_at).toLocaleDateString()}` : ''}
                 </p>
               </div>
 
-              {!t.revoked_at && (
+              <div className="flex items-center gap-1.5">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => revokeMutation.mutate(t.id)}
-                  disabled={revokeMutation.isPending}
+                  onClick={() => setActivityTokenId(t.id)}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Revoke
+                  <Activity className="h-3.5 w-3.5" />
+                  Activity
                 </Button>
-              )}
+                {!t.revoked_at && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => revokeMutation.mutate(t.id)}
+                    disabled={revokeMutation.isPending}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Revoke
+                  </Button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -272,6 +349,67 @@ export function ApiTokensSection() {
           {CLAUDE_CONFIG_SNIPPET}
         </pre>
       </div>
+
+      {/* Token Activity Drawer / Modal */}
+      <Modal
+        open={Boolean(activityTokenId)}
+        onClose={() => setActivityTokenId(null)}
+        title={activityData ? `Activity · ${activityData.token.name}` : 'Token Activity'}
+        maxWidthClass="sm:max-w-lg"
+      >
+        {activityLoading ? (
+          <div className="space-y-2">
+            <div className="h-10 animate-pulse rounded-xl bg-surface-elevated" />
+            <div className="h-10 animate-pulse rounded-xl bg-surface-elevated" />
+          </div>
+        ) : activityData ? (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2 text-xs text-ink-muted">
+              <span>
+                Last used:{' '}
+                <strong className="text-ink">
+                  {activityData.token.last_used_at
+                    ? new Date(activityData.token.last_used_at).toLocaleString()
+                    : 'Never'}
+                </strong>
+              </span>
+              <span>
+                Calls today: <strong className="text-ink">{activityData.token.calls_today}</strong>
+              </span>
+            </div>
+
+            {activityData.activity.length === 0 ? (
+              <p className="py-6 text-center text-xs text-ink-muted">
+                No MCP calls recorded for this token yet.
+              </p>
+            ) : (
+              <ul className="max-h-80 divide-y divide-border-subtle overflow-y-auto">
+                {activityData.activity.map((entry) => (
+                  <li key={entry.id} className="flex items-start justify-between gap-3 py-2.5">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <code className="font-mono text-xs font-semibold text-ink">
+                          {entry.tool_name}
+                        </code>
+                        <Badge variant={auditStatusVariant[entry.status]}>{entry.status}</Badge>
+                        <span className="text-[11px] text-ink-muted">{entry.duration_ms}ms</span>
+                      </div>
+                      {entry.input_summary && (
+                        <p className="truncate font-mono text-[11px] text-ink-muted">
+                          {entry.input_summary}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 text-[11px] text-ink-muted">
+                      {new Date(entry.created_at).toLocaleTimeString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
+      </Modal>
     </Card>
   );
 }

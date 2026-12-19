@@ -245,4 +245,5 @@ export interface UserSettings {
   quiet_hours_end: string | null;
   ai_use_notes_context: boolean;
   theme?: 'light' | 'dark' | 'system';
+  mcp_enabled?: boolean;
 }

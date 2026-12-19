@@ -40,3 +40,12 @@ export const mcpTokenLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Rate limit reached, retry later.' },
 });
+
+export const mcpProposeLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  keyGenerator: (req) => req.apiToken?.id || ipKeyGenerator(req.ip || ''),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Hourly proposal limit (20/hour) reached for this token. Please try again later.' },
+});

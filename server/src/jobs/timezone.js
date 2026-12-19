@@ -34,13 +34,22 @@ export function getLocalTimeParts(date, timeZone = 'Asia/Kolkata') {
 }
 
 /**
+ * Return YYYY-MM-DD shifted by offsetDays from a given YYYY-MM-DD.
+ * @param {string} localDateStr
+ * @param {number} offsetDays
+ */
+export function addDaysToDateStr(localDateStr, offsetDays) {
+  const d = new Date(`${localDateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
  * Return yesterday's YYYY-MM-DD given today's local YYYY-MM-DD.
  * @param {string} localDateStr
  */
 export function getYesterdayDateStr(localDateStr) {
-  const d = new Date(`${localDateStr}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
+  return addDaysToDateStr(localDateStr, -1);
 }
 
 /**

@@ -98,14 +98,24 @@ export function requireApiToken(requiredScope) {
     }
 
     const rawToken = header.slice('Bearer '.length).trim();
-    const { token, user } = await verifyApiToken(rawToken);
+    let verified;
+    try {
+      verified = await verifyApiToken(rawToken);
+    } catch (err) {
+      if (err?.auditContext) {
+        req.mcpAuditContext = err.auditContext;
+      }
+      throw err;
+    }
+
+    const { token, user } = verified;
+    req.apiToken = token;
+    req.user = user;
 
     if (requiredScope && !token.scopes.includes(requiredScope)) {
       throw new AppError(`Token lacks '${requiredScope}' scope`, 403);
     }
 
-    req.apiToken = token;
-    req.user = user;
     next();
   });
 }

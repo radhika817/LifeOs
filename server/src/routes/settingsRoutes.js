@@ -34,6 +34,7 @@ const updateSettingsSchema = z
     quiet_hours_end: z.string().regex(timeRegex, 'Must be HH:MM').nullable().optional(),
     ai_use_notes_context: z.boolean().optional(),
     theme: z.enum(['light', 'dark', 'system']).optional(),
+    mcp_enabled: z.boolean().optional(),
   })
   .refine((d) => Object.keys(d).length > 0, 'At least one field is required');
 

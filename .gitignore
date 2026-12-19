@@ -1,11 +1,16 @@
 node_modules/
 dist/
+build/
 .env
+.env.*
+!.env.example
+*.token
 *.log
+logs/
+coverage/
 .DS_Store
 ai-service/.venv/
 __pycache__/
 *.pyc
 test-results/
 playwright-report/
-
