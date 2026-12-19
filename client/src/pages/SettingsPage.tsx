@@ -570,7 +570,10 @@ export function SettingsPage() {
       </Card>
 
       {/* 5. API Tokens & MCP */}
-      <ApiTokensSection />
+      <ApiTokensSection
+        mcpEnabled={settings?.mcp_enabled ?? true}
+        onToggleMcpEnabled={(enabled) => patchField({ mcp_enabled: enabled })}
+      />
 
       {/* Delete All Agent History Modal */}
       <Modal

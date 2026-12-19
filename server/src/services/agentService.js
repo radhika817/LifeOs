@@ -420,8 +420,8 @@ export async function applyActionInTransaction(client, userId, actionId) {
     const {
       rows: [note],
     } = await client.query(
-      `INSERT INTO notes (user_id, title, content, tags, pinned, source_type)
-       VALUES ($1, $2, $3, $4::text[], FALSE, 'note')
+      `INSERT INTO notes (user_id, title, content, tags, pinned)
+       VALUES ($1, $2, $3, $4::text[], FALSE)
        RETURNING id, title, content, tags, created_at`,
       [userId, parsed.title, parsed.content, parsed.tags]
     );
